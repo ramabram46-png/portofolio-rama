@@ -277,12 +277,12 @@ export function Hero() {
         </div>
         <div className="relative md:col-span-5" data-reveal="scale" data-intro data-delay="0.2">
           <div className="id-card mx-auto" data-id-card style={{ maxWidth: 330, position: 'relative' }}>
-            {/* Stickers on the card (Fusion A): mini "Hello, I'm" above the
-                top-left corner (clear of the title bar) + starburst badge.
-                pointer-events none so they never block dragging the card. */}
-            <div aria-hidden="true" className="pointer-events-none absolute hidden sm:block" style={{ top: -32, left: -34, zIndex: 3 }}>
-              <HelloSticker size={0.85} rotate={-8} />
-            </div>
+            {/* Sticker on the card (Fusion A): starburst badge only — the
+                mini "Hello, I'm" sticker that sat above the top-left corner
+                was removed 17 Dec 2026 at Rama's word (it overlapped the
+                title bar). The big "Hello, I'm" sticker by the hero name
+                stays. pointer-events none so stickers never block dragging
+                the card. */}
             <div aria-hidden="true" className="pointer-events-none absolute" style={{ top: -22, right: -18, zIndex: 3, rotate: '10deg' }}>
               <StarburstBadge size={92} />
             </div>
@@ -447,8 +447,8 @@ export function Hero() {
           </div>
           {/* (The "that's me!" note was tried here and removed: at this width
               it always collides with the card or its caption. The hero keeps
-              the two "Hello, I'm" stickers, the starburst, sparkles and plus
-              marks as its doodles.) */}
+              the big "Hello, I'm" sticker by the name, the starburst,
+              sparkles and plus marks as its doodles.) */}
         </div>
       </div>
 
