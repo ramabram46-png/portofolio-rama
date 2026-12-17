@@ -141,7 +141,7 @@ Blueprint sheet: "SHEET NOT FOUND", dimension lines, mono "404 — halaman ini t
 - Site URL for canonical/OG/sitemap is the live Vercel URL: https://portofolio-rama-mocha.vercel.app/ (Rama imported it himself; the project got the "-mocha" suffix).
 - Project case-study copy is written from CV bullet points only; no invented metrics. "30.000 pengguna" (Shop and Drive) and "40%" (Appium regression reduction) are real CV facts.
 - No GitHub data is shown anywhere by design (owner rule), so the widget strip uses clock + memo + status only, no contributions heatmap.
-- Onboarding tour card (REA comp 9) is NOT built: first-visit persistence needs browser storage and the static Space version skipped it; keep it out of the Next.js build too (scope cut, noted here).
+- Onboarding tour card (REA comp 9) DIBANGUN 17 Des 2026 (Phase 5): hint kecil sekali per browser via localStorage, tanpa cookie/banner — lihat Phase 5 di bawah.
 
 ## Phase 4: Fusion A redesign (17 Des 2026, pilihan Rama)
 
@@ -153,3 +153,12 @@ Blueprint sheet: "SHEET NOT FOUND", dimension lines, mono "404 — halaman ini t
 - **Yang sengaja TIDAK disalin dari mockup:** barcode/QR/nomor ID palsu/JSON palsu/"JS · TS · Go" di kartu (kartu tetap restrained); timeline "2024 Started coding", proyek "AGIT Platform / E-Commerce App", chip PostgreSQL (bukan stack Rama); catatan "that's me!" di hero dicoba lalu dihapus — di lebar ini selalu bertabrakan dengan kartu/kapsion.
 - **Bug lama yang ikut terperbaiki saat verifikasi:** bar filter mobile Finder (`sm:hidden` + inline `display:flex`) ternyata tampil juga di desktop — inline display dihapus, pakai class `flex sm:hidden`. Header "Hubungi saya" sempat bocor ke mobile karena `.btn-chunky` (display:inline-flex, unlayered) mengalahkan Tailwind `hidden` — tombol kini dibungkus span `hidden sm:inline-flex`.
 - **Verifikasi:** build bersih; Playwright 25/25 (desktop 1280 + mobile 390): nama Baloo 2 oranye, font termuat lokal, stiker + 3 kartu intro, tanpa konten terlarang, tanpa overflow, drag kartu + settle, flick flip ke kontak asli, tombol + toggle ID/EN, Finder (buka, filter tag Flutter, search, double-click → case study, back), touch drag mobile tanpa scroll halaman, 0 console error, 0 failed request.
+
+## Phase 5: Onboarding tour hint (17 Des 2026, pilihan Rama #3)
+
+- **Brief:** kartu hint kecil untuk pengunjung baru yang mengarahkan ke kartu ID Terminal yang bisa dimainkan — panah coretan tangan + "Coba tarik kartunya!" + "Sentil cepat buat ngebalik — kontakku ada di belakang" (wording konsisten dengan hint kartu di `site.ts`).
+- **Perilaku:** muncul sekali per browser (localStorage `portfolio-tour-hint` = 'seen'); hilang saat × diklik, saat kartu pertama kali di-drag, atau setelah timer 12 detik; tidak muncul lagi di kunjungan berikutnya; tanpa cookie/banner; scroll BUKAN pemicu hilang.
+- **Penempatan:** di bawah kolom kartu (absolute, tidak menggeser layout hero); panah coretan kuning menunjuk ke atas ke kartu; desktop bubble lengkap (judul Caveat + sub), mobile ringkas (judul saja, tanpa panah) agar muat di padding grid 40px.
+- **Bug yang ditemukan saat verifikasi:** reveal `scale` di `src/engine/reveal.ts` meninggalkan `clip-path: inset(0%)` inline di kolom — hint di bawah kolom jadi terpotong (tidak ter-paint, tidak bisa diklik). Perbaikan: `clearProps: 'clipPath'` saat tween scale/clip selesai (hasil visual identik, clip hanya mask selama animasi).
+- **Verifikasi:** build bersih; Playwright 26/26 (desktop 1280 + mobile 390): hint terlihat, ×/drag/timer menutup + localStorage, kunjungan kedua tanpa hint, toggle ID/EN, 0 console error, 0 overflow.
+- **Catatan:** di viewport 800px, sub-line bubble sedikit di bawah fold (judul + × terlihat); di viewport ≥870px seluruh bubble terlihat.

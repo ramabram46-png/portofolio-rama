@@ -253,6 +253,87 @@ html:not(.js) #loader, #loader[hidden] { display: none; }
   line-height: 1.05;
   opacity: 0.9;
 }
+/* Onboarding tour hint (17 Des 2026): one-time sticker bubble under the
+   Terminal card, arrow pointing up at it. Absolute so it never shifts the
+   hero layout — on mobile it sits in the grid's bottom padding, on desktop
+   in the empty space under the vertically centered card column. Gentle bob
+   unless reduced motion (then fully static). */
+.tour-hint {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: max-content;
+  max-width: min(320px, calc(100vw - 48px));
+  animation: tour-bob 2.6s ease-in-out infinite;
+}
+@keyframes tour-bob {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(-4px); }
+}
+.tour-hint__arrow { display: none; line-height: 0; margin-bottom: -2px; }
+@media (min-width: 768px) {
+  /* The hand-drawn arrow only fits on desktop: below the card there is
+     ~86px+ of space (centering + grid padding), while mobile has just the
+     40px grid bottom padding — there the bubble alone sits under the card. */
+  .tour-hint__arrow { display: block; }
+}
+.tour-hint__bubble {
+  position: relative;
+  background: var(--c-cream);
+  color: #1d2b45;
+  border-radius: 10px;
+  border: 2px solid #160b02;
+  box-shadow: 0 4px 0 #160b02;
+  padding: 0.5rem 0.9rem 0.55rem;
+  rotate: -2deg;
+  text-align: center;
+}
+.tour-hint__title {
+  font-weight: 600;
+  font-size: 1.3rem;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+.tour-hint__sub {
+  font-size: 0.75rem;
+  line-height: 1.35;
+  margin-top: 0.2rem;
+  color: #3d4c68;
+}
+.tour-hint__close {
+  position: absolute;
+  top: -11px;
+  right: -11px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid #160b02;
+  background: var(--c-accent);
+  color: #160b02;
+  font-size: 0.95rem;
+  font-weight: 800;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+}
+@media (hover: hover) { .tour-hint__close:hover { background: var(--c-orange); } }
+@media (max-width: 767px) {
+  /* Compact on mobile: title only, no arrow, so the bubble (~31px) fits
+     the 40px grid bottom padding without touching the intro cards below. */
+  .tour-hint__sub { display: none; }
+  .tour-hint__title { font-size: 1.05rem; }
+  .tour-hint__bubble { padding: 0.3rem 0.75rem 0.35rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tour-hint { animation: none; }
+  .tour-hint__bubble { rotate: 0deg; }
+}
 .social-btn {
   width: 44px; height: 44px; border-radius: 50%;
   display: inline-grid; place-items: center;
@@ -290,15 +371,6 @@ html:not(.js) #loader, #loader[hidden] { display: none; }
 .nav-link:focus-visible::after { transform: scaleX(1); }
 .dim-line { position: absolute; top: 0; bottom: 0; right: calc(var(--gutter) / 2); width: 2px; background: var(--c-line); pointer-events: none; }
 .dim-line__fill { position: absolute; inset: 0; background: var(--c-accent); transform: scaleY(0); transform-origin: top; }
-[data-scroll-progress] { transform: scaleX(0); transform-origin: left; }
-.id-card { rotate: 2.5deg; }
-@media (max-width: 767px) { .id-card { rotate: 0deg; } }
-.folder-btn { text-align: left; border-radius: var(--radius); padding: 0.75rem; min-height: 44px; }
-@media (hover: hover) { .folder-btn:hover { background: rgb(76 141 255 / 0.12); } }
-.folder-btn[aria-selected="true"] { background: rgb(255 214 10 / 0.12); outline: 1px solid var(--c-accent); }
-.dock-btn { min-width: 44px; min-height: 44px; display: grid; place-items: center; border-radius: 10px; color: var(--c-fg); transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s; }
-@media (hover: hover) { .dock-btn:hover { transform: scale(1.4); background: rgb(255 214 10 / 0.15); } }
-.dock-btn:focus-visible { transform: scale(1.2); }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }

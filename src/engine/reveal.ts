@@ -66,6 +66,14 @@ function blockTween(el: HTMLElement, paused: boolean) {
     delay,
     paused,
     scrollTrigger: paused ? undefined : { trigger: el, start: 'top 90%', once: true },
+    // The clip is only a mask for the entrance: leaving `inset(0%)` inline
+    // would keep clipping any absolutely-positioned child that sticks out
+    // of the element (e.g. the hero tour hint below the card column), so
+    // clear it once the tween is done — visually identical, no mask left.
+    onComplete:
+      kind === 'clip' || kind === 'scale'
+        ? () => gsap.set(el, { clearProps: 'clipPath' })
+        : undefined,
   });
 }
 

@@ -71,6 +71,14 @@ export const hero = {
     footer: { id: 'AGIT · sejak 2026', en: 'AGIT · since 2026' },
     hint: { id: 'Seret kartunya untuk memainkan · sentil cepat untuk membalik', en: 'Drag the card to play · flick fast to flip it' },
   },
+  // Onboarding tour hint (17 Des 2026) — shown once per browser to new
+  // visitors, pointing at the playable Terminal card. Wording stays
+  // consistent with idCard.hint above; nothing invented.
+  tourHint: {
+    title: { id: 'Coba tarik kartunya!', en: 'Try pulling the card!' },
+    sub: { id: 'Sentil cepat buat ngebalik — kontakku ada di belakang', en: 'Flick fast to flip it — my contacts are on the back' },
+    close: { id: 'Tutup petunjuk', en: 'Dismiss hint' },
+  },
   memo: {
     id: 'Menjaga aplikasi enterprise tetap stabil, dari insiden sampai rilis.',
     en: 'Keeping enterprise apps stable, from incidents to releases.',

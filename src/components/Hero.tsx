@@ -1,11 +1,11 @@
 'use client';
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { gsap } from 'gsap';
 import { hero, site, t, ui } from '@/data/site';
 import { prefersReducedMotion } from '@/engine/env';
 import { useLang } from './LangContext';
-import { HelloSticker, Sparkle, PlusMark, StarburstBadge, LinkedInIcon, InstagramIcon, MailIcon } from './Doodles';
+import { HelloSticker, Sparkle, PlusMark, StarburstBadge, LinkedInIcon, InstagramIcon, MailIcon, SquiggleArrow } from './Doodles';
 
 // ---------------------------------------------------------------------------
 // Terminal ID card — Gaya 2 (pilihan Rama, 17 Des 2026).
@@ -55,6 +55,38 @@ export function Hero() {
     samples: Array<{ x: number; y: number; t: number }>;
   }>(null);
   const reduced = useRef(false);
+
+  // Onboarding tour hint (17 Des 2026, pilihan Rama #3): a small sticker
+  // bubble under the Terminal card, shown once per browser to new visitors.
+  // Dismissed by the × button, by the first real drag of the card, or by a
+  // 12 s timer — after that it never comes back (localStorage). No scroll
+  // dismissal: scrolling away and back should not silently kill the hint.
+  // Default false until the mount effect reads storage, so SSR and the
+  // first paint never flash the hint for a returning visitor.
+  const HINT_KEY = 'portfolio-tour-hint';
+  const [showHint, setShowHint] = useState(false);
+  const dismissHint = useCallback(() => {
+    setShowHint(false);
+    try {
+      localStorage.setItem(HINT_KEY, 'seen');
+    } catch {
+      /* storage unavailable — hint just hides for this visit */
+    }
+  }, []);
+  useEffect(() => {
+    let seen = false;
+    try {
+      seen = localStorage.getItem(HINT_KEY) === 'seen';
+    } catch {
+      /* storage unavailable — treat as a new visitor */
+    }
+    if (!seen) setShowHint(true);
+  }, []);
+  useEffect(() => {
+    if (!showHint) return;
+    const id = window.setTimeout(dismissHint, 12000);
+    return () => window.clearTimeout(id);
+  }, [showHint, dismissHint]);
 
   // Push the physics state into the DOM (transforms only — no layout thrash).
   const apply = () => {
@@ -124,7 +156,10 @@ export function Hero() {
     if (!d) return;
     const dx = e.clientX - d.startX;
     const dy = e.clientY - d.startY;
+    const wasMoved = d.moved;
     if (Math.abs(dx) + Math.abs(dy) > 6) d.moved = true;
+    // First real drag of the card dismisses the onboarding hint.
+    if (d.moved && !wasMoved) dismissHint();
     d.samples.push({ x: e.clientX, y: e.clientY, t: performance.now() });
     if (d.samples.length > 8) d.samples.shift();
     const s = st.current;
@@ -445,6 +480,32 @@ export function Hero() {
               </p>
             </div>
           </div>
+          {/* Onboarding tour hint (17 Des 2026, pilihan Rama #3): one-time
+              sticker bubble under the card, arrow pointing up at it.
+              Absolutely positioned so it never shifts the hero layout — it
+              lives in the grid's bottom padding on mobile and in the empty
+              space under the vertically centered card column on desktop.
+              The ×, the first card drag, or a 12 s timer dismisses it;
+              localStorage keeps it gone on later visits. */}
+          {showHint && (
+            <div className="tour-hint" role="status">
+              <span className="tour-hint__arrow" aria-hidden="true">
+                <SquiggleArrow width={34} height={22} color="#FFD60A" style={{ transform: 'rotate(180deg)' }} />
+              </span>
+              <div className="tour-hint__bubble">
+                <button
+                  type="button"
+                  className="tour-hint__close"
+                  onClick={dismissHint}
+                  aria-label={t(hero.tourHint.close, lang)}
+                >
+                  ×
+                </button>
+                <p className="font-hand tour-hint__title">{t(hero.tourHint.title, lang)}</p>
+                <p className="tour-hint__sub">{t(hero.tourHint.sub, lang)}</p>
+              </div>
+            </div>
+          )}
           {/* (The "that's me!" note was tried here and removed: at this width
               it always collides with the card or its caption. The hero keeps
               the big "Hello, I'm" sticker by the name, the starburst,
