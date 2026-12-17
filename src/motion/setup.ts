@@ -7,16 +7,22 @@ import { ease, onScroll, prefersReducedMotion, setLoaderExit, setLoaderFormat } 
 export function setupMotion() {
   setLoaderFormat((p) => String(Math.round(p)).padStart(3, '0'));
 
+  // Short exit (~0.42s): the count is already done, so the curtain just
+  // sweeps away quickly while the hero intro plays underneath it.
   setLoaderExit((root) =>
     gsap
       .timeline()
       .to(root.querySelectorAll('[data-loader-out]'), {
         yPercent: -110,
-        duration: 0.45,
+        duration: 0.22,
         ease: ease.inOut,
-        stagger: 0.05,
+        stagger: 0.04,
       })
-      .to(root, { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.6, ease: ease.inOut }, '-=0.25'),
+      .to(
+        root,
+        { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.32, ease: ease.inOut },
+        '-=0.16',
+      ),
   );
 
   // Scroll driver: one progress value feeds every dimension line on the page.
