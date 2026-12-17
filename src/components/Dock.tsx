@@ -20,6 +20,21 @@ export function Dock() {
   const href = (id: string) => (home ? `#${id}` : `/#${id}`);
   const [active, setActive] = useState('beranda');
   const [hovered, setHovered] = useState<string | null>(null);
+  // The fixed dock sits at the bottom of the viewport — at scroll-top on a
+  // short viewport (~800px tall) it covered the hint line under the hero ID
+  // card (the hint ends at ~751px, the dock starts at ~714px). Hide the dock
+  // until the page has scrolled a little: at scroll-top the header already
+  // carries the same navigation, and once the user scrolls the caption has
+  // moved well clear of the dock band, so the dock can fade in.
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 120);
+    update();
+    const off = onScroll(update);
+    return () => {
+      off();
+    };
+  }, []);
 
   useEffect(() => {
     // On case pages there are no home sections to observe: without this the
@@ -84,7 +99,12 @@ export function Dock() {
     <nav
       aria-label={lang === 'id' ? 'Navigasi cepat' : 'Quick navigation'}
       className="hidden lg:block"
-      style={{ position: 'fixed', bottom: 20, left: '50%', transform: 'translateX(-50%)', zIndex: 50 }}
+      style={{
+        position: 'fixed', bottom: 20, left: '50%', transform: 'translateX(-50%)', zIndex: 50,
+        opacity: scrolled ? 1 : 0, visibility: scrolled ? 'visible' : 'hidden',
+        transition: 'opacity 0.35s ease, visibility 0.35s',
+        pointerEvents: scrolled ? 'auto' : 'none',
+      }}
     >
       <div style={{ height: 2, background: 'var(--c-line)', borderRadius: 999, marginBottom: 6, overflow: 'hidden' }}>
         <div data-scroll-progress style={{ height: '100%', background: 'var(--c-accent)' }} />
