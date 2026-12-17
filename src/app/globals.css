@@ -388,8 +388,28 @@ html:not(.js) #loader, #loader[hidden] { display: none; }
   margin-top: 3rem;
   display: grid;
   grid-template-columns: repeat(12, 1fr);
-  row-gap: 2.5rem;
+  row-gap: 2rem;
 }
+/* Intro (pill + title + subtitle) sits in the left half of row 1, beside
+   the 2026 card — like the mockup, instead of above the whole timeline. */
+.journey__intro {
+  grid-column: 1 / 6;
+  grid-row: 1;
+  align-self: start;
+  padding-top: 1rem;
+  position: relative;
+  z-index: 1;
+}
+/* Explicit rows: without these, grid auto-placement packs the left 2021
+   card and the right 2016 card into the SAME row (side by side) because
+   their columns don't collide — the timeline then reads as two columns.
+   Each chapter gets its own row; the stagger margins only pull them up
+   into the previous row's empty half. */
+.journey__timeline article:nth-of-type(1) { grid-row: 1; }
+.journey__timeline article:nth-of-type(2) { grid-row: 2; }
+.journey__timeline article:nth-of-type(3) { grid-row: 3; }
+.journey__timeline article:nth-of-type(4) { grid-row: 4; }
+.journey__continues { grid-row: 5; }
 .journey__path {
   position: absolute;
   inset: 0;
@@ -400,27 +420,47 @@ html:not(.js) #loader, #loader[hidden] { display: none; }
 }
 .journey__path path {
   stroke: var(--c-accent);
-  stroke-width: 3;
-  stroke-dasharray: 10 8;
+  stroke-width: 6;
+  stroke-dasharray: 16 12;
   stroke-linecap: round;
   vector-effect: non-scaling-stroke;
   fill: none;
-  opacity: 0.9;
+  opacity: 0.95;
 }
 .journey__rail { display: none; }
 .journey__doodle { position: absolute; z-index: 0; pointer-events: none; line-height: 0; }
 .journey__doodle--a { top: -1.5rem; right: 12%; transform: rotate(12deg); }
 .journey__doodle--b { top: 38%; left: 18%; transform: rotate(-8deg); }
+.journey__doodle--c { top: 76%; left: 2%; transform: rotate(4deg); }
+.journey__doodle--d { top: 42%; left: 3%; transform: rotate(-6deg); }
+.journey__doodle--e { bottom: 3.5rem; left: 2%; transform: rotate(-4deg); }
+.journey__doodle--f { top: 30%; left: 7%; transform: rotate(10deg); }
+.journey__doodle--g { top: 12%; right: 46%; transform: rotate(-10deg); }
+.journey__code {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  font-family: var(--f-mono);
+  font-size: 0.85rem;
+  color: var(--c-fg);
+  opacity: 0.4;
+}
+.journey__code--a { top: 24%; left: 3%; transform: rotate(-3deg); }
+.journey__code--b { bottom: 0.5rem; left: 2%; transform: rotate(-2deg); }
 .journey__card {
   position: relative;
   z-index: 1;
-  grid-column: 6 / 13;
+  grid-column: 8 / 13;
   border: 2px solid #160b02;
   border-radius: 22px;
   box-shadow: 0 6px 0 rgb(0 0 0 / 0.35);
-  padding: clamp(1.25rem, 1rem + 1.5vw, 2rem);
+  padding: clamp(1.5rem, 1.25rem + 1.5vw, 2.25rem);
 }
-.journey__card--left { grid-column: 1 / 8; }
+.journey__card--left { grid-column: 1 / 6; margin-top: -4rem; }
+/* 2016 card (4th article) pulls up slightly to overlap the 2021 row,
+   like the mockup's staggered bottom. Left/right never share columns,
+   so the overlap can't collide. */
+.journey__timeline article:nth-of-type(4) { margin-top: -2rem; }
 .journey__card--orange { background: var(--c-orange); color: #160b02; }
 .journey__card--yellow { background: var(--c-accent); color: #160b02; }
 .journey__card--navy { background: var(--c-bg2); color: var(--c-fg); border-color: var(--c-accent); }
@@ -428,8 +468,8 @@ html:not(.js) #loader, #loader[hidden] { display: none; }
 .journey__node {
   position: absolute;
   top: 50%;
-  width: 44px;
-  height: 44px;
+  width: 56px;
+  height: 56px;
   display: grid;
   place-items: center;
   border-radius: 50%;
@@ -437,18 +477,19 @@ html:not(.js) #loader, #loader[hidden] { display: none; }
   box-shadow: 0 3px 0 rgb(0 0 0 / 0.35);
   font-family: var(--f-chunky);
   font-weight: 800;
-  font-size: 1.05rem;
+  font-size: 1.3rem;
   line-height: 1;
   color: #0b1220;
   z-index: 2;
 }
-.journey__node--right { right: -22px; transform: translateY(-50%); }
-.journey__node--left { left: -22px; transform: translateY(-50%); }
+.journey__node--right { right: -28px; transform: translateY(-50%); }
+.journey__node--left { left: -28px; transform: translateY(-50%); }
 .journey__node--yellow { background: var(--c-accent); }
 .journey__node--orange { background: var(--c-orange); }
-.journey__head { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; align-items: flex-start; }
+.journey__head { display: flex; flex-wrap: nowrap; gap: 0.75rem 1.25rem; align-items: flex-start; }
 .journey__year {
-  font-size: clamp(3.25rem, 2.5rem + 3vw, 5rem);
+  flex: none;
+  font-size: clamp(4rem, 3rem + 3.5vw, 6rem);
   font-weight: 800;
   line-height: 0.9;
   color: #0b1220;
@@ -456,15 +497,15 @@ html:not(.js) #loader, #loader[hidden] { display: none; }
 .journey__year::after {
   content: '';
   display: block;
-  width: 52px;
-  height: 4px;
+  width: 72px;
+  height: 5px;
   background: currentColor;
   border-radius: 2px;
   margin-top: 0.5rem;
   opacity: 0.65;
 }
 .journey__card--navy .journey__year { color: var(--c-orange); }
-.journey__who { display: flex; gap: 0.75rem; align-items: flex-start; flex: 1 1 15rem; min-width: 0; }
+.journey__who { display: flex; gap: 0.75rem; align-items: flex-start; flex: 1 1 10rem; min-width: 0; }
 .journey__logo {
   flex: none;
   width: 52px;
@@ -481,9 +522,37 @@ html:not(.js) #loader, #loader[hidden] { display: none; }
 }
 .journey__card--navy .journey__logo { background: var(--c-orange); border-color: var(--c-accent); }
 .journey__card--cream .journey__logo { background: #0b1220; color: var(--c-cream); }
+/* Framed line-art illustration at the right end of the card head
+   (mockup: people+chart, cart, bank, graduation cap). Ink is navy on the
+   cream frame; the cream card flips to a navy frame with cream ink. */
+.journey__art {
+  flex: none;
+  width: 88px;
+  height: 88px;
+  align-self: flex-start;
+  display: grid;
+  place-items: center;
+  border: 2px solid #160b02;
+  border-radius: 18px;
+  background: var(--c-cream);
+  color: #0b1220;
+  padding: 9px;
+  box-shadow: 0 3px 0 rgb(0 0 0 / 0.25);
+}
+.journey__art svg { width: 100%; height: 100%; }
+.journey__card--cream .journey__art { background: #0b1220; color: var(--c-cream); border-color: var(--c-cream); }
+/* Below 1200px the 5-column cards are too narrow for year + employer in
+   one row (the employer column squeezes to ~60px and long words spill out,
+   inflating mobile scrollWidth). The employer block then drops below the
+   year at full card width — cards get taller, nothing overflows. */
+@media (max-width: 1199px) { .journey__head { flex-wrap: wrap; } }
 .journey__employer { font-size: 1.2rem; font-weight: 700; line-height: 1.15; }
 .journey__role { font-size: 0.95rem; font-weight: 700; margin-top: 0.25rem; opacity: 0.85; }
-.journey__statement { font-size: 1.05rem; line-height: 1.45; margin-top: 1rem; max-width: 52ch; font-weight: 500; }
+.journey__statement { font-size: 1.05rem; line-height: 1.45; max-width: 52ch; font-weight: 500; }
+/* Statement row: text on the left, framed illustration on the right —
+   like the mockup, where the art sits beside the statement, not the head. */
+.journey__body { display: flex; gap: 1rem; align-items: flex-start; margin-top: 1rem; }
+.journey__body .journey__statement { flex: 1 1 auto; min-width: 0; }
 .journey__foot { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1.1rem; align-items: center; }
 .journey__badge {
   display: inline-flex;
@@ -525,6 +594,15 @@ html:not(.js) #loader, #loader[hidden] { display: none; }
   /* Vertical rail: cards shift right, numbered nodes sit on the dashed line. */
   .journey__path { display: none; }
   .journey__timeline { padding-left: 26px; }
+  /* Mobile is a single column in DOM order: intro first, then the cards,
+     then the flag. The desktop explicit grid-rows must be reset, or the
+     auto-placed intro drops to the bottom. */
+  .journey__intro { grid-column: 1 / -1; grid-row: 1; padding-top: 0; }
+  .journey__timeline article:nth-of-type(1),
+  .journey__timeline article:nth-of-type(2),
+  .journey__timeline article:nth-of-type(3),
+  .journey__timeline article:nth-of-type(4) { grid-row: auto; }
+  .journey__continues { grid-row: auto; }
   .journey__rail {
     display: block;
     position: absolute;
@@ -536,11 +614,20 @@ html:not(.js) #loader, #loader[hidden] { display: none; }
     opacity: 0.8;
     z-index: 0;
   }
-  .journey__card { grid-column: 1 / -1; }
-  .journey__node { top: 22px; transform: none; }
+  .journey__card { grid-column: 1 / -1; margin-top: 0; }
+  .journey__card--left { margin-top: 0; }
+  .journey__timeline article:nth-of-type(4) { margin-top: 0; }
+  .journey__node { top: 22px; transform: none; width: 44px; height: 44px; font-size: 1.05rem; }
   .journey__node--left,
   .journey__node--right { left: -26px; right: auto; }
-  .journey__doodle--b { display: none; }
+  .journey__doodle--b,
+  .journey__doodle--c,
+  .journey__doodle--d,
+  .journey__doodle--e,
+  .journey__doodle--f,
+  .journey__doodle--g,
+  .journey__code { display: none; }
+  .journey__art { display: none; }
 }
 [data-scroll-progress] { transform: scaleX(0); transform-origin: left; }
 .id-card { rotate: 2.5deg; }
