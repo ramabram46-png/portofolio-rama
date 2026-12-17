@@ -1,4 +1,5 @@
 'use client';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { countProjects, skillGroups, t, ui } from '@/data/site';
 import { useLang } from './LangContext';
 
@@ -7,7 +8,8 @@ import { useLang } from './LangContext';
 // generic inline glyph instead of a fake logo:
 //   CI/CD -> pipeline glyph, IIS -> server-stack glyph.
 // Flutter's brand blue (#02569B) is too dark on the navy background, so it
-// gets a subtle light chip behind the mark (shape and color untouched).
+// gets a subtle light chip behind the mark (shape and color untouched) —
+// except on the cream strip cards, where the blue reads fine as-is.
 const TECH_ICONS: Record<string, string> = {
   JavaScript: '/icons/javascript.svg',
   TypeScript: '/icons/typescript.svg',
@@ -35,12 +37,11 @@ const TECH_ICONS: Record<string, string> = {
 // Logos too dark for the navy background: render on a small light chip.
 const CHIPPED: Record<string, boolean> = { Flutter: true };
 
-function GenericIcon({ kind }: { kind: 'cicd' | 'iis' }) {
-  const stroke = 'var(--c-accent)';
+function GenericIcon({ kind, size = 20, stroke = 'var(--c-accent)' }: { kind: 'cicd' | 'iis'; size?: number; stroke?: string }) {
   if (kind === 'cicd') {
     // Minimal pipeline: two lanes merging into one node.
     return (
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={stroke} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={stroke} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         <path d="M3 6h9a3 3 0 0 1 3 3v3" />
         <path d="M3 18h9a3 3 0 0 0 3-3" />
         <circle cx="19" cy="12" r="2.2" fill={stroke} stroke="none" />
@@ -50,7 +51,7 @@ function GenericIcon({ kind }: { kind: 'cicd' | 'iis' }) {
   }
   // Minimal server stack: three rack units with status dots.
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke={stroke} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={stroke} strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <rect x="3" y="4" width="18" height="5" rx="1.5" />
       <rect x="3" y="10" width="18" height="5" rx="1.5" />
       <rect x="3" y="16" width="18" height="5" rx="1.5" />
@@ -61,16 +62,16 @@ function GenericIcon({ kind }: { kind: 'cicd' | 'iis' }) {
   );
 }
 
-function TechIcon({ tech }: { tech: string }) {
-  if (tech === 'CI/CD') return <GenericIcon kind="cicd" />;
-  if (tech === 'IIS') return <GenericIcon kind="iis" />;
+function TechIcon({ tech, light = false, size = 20 }: { tech: string; light?: boolean; size?: number }) {
+  if (tech === 'CI/CD') return <GenericIcon kind="cicd" size={size} stroke={light ? '#160b02' : 'var(--c-accent)'} />;
+  if (tech === 'IIS') return <GenericIcon kind="iis" size={size} stroke={light ? '#160b02' : 'var(--c-accent)'} />;
   const src = TECH_ICONS[tech];
   if (!src) return null;
   const img = (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} alt="" width={20} height={20} style={{ display: 'block', flexShrink: 0 }} draggable={false} />
+    <img src={src} alt="" width={size} height={size} style={{ display: 'block', flexShrink: 0 }} draggable={false} />
   );
-  if (CHIPPED[tech]) {
+  if (CHIPPED[tech] && !light) {
     return (
       <span
         style={{
@@ -86,10 +87,182 @@ function TechIcon({ tech }: { tech: string }) {
   return img;
 }
 
+const SWEEP_MS = 2400;
+const RESUME_DELAY_MS = 3000;
+
 export function Skills() {
   const { lang } = useLang();
+  const tools = useMemo(
+    () => skillGroups.flatMap((g) => g.techs).filter((tech) => countProjects(tech) > 0),
+    [],
+  );
+  const stripRef = useRef<HTMLDivElement | null>(null);
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const cardRefs = useRef<(HTMLLIElement | null)[]>([]);
+  const spotRef = useRef(0);
+  const holdRef = useRef(false);
+  const holdTimerRef = useRef<number | null>(null);
+  const inertiaRef = useRef<number | null>(null);
+  const dragMovedRef = useRef(0);
+  const dragStateRef = useRef<{ x: number; scroll: number; lastX: number; lastT: number; vel: number } | null>(null);
+  const [spot, setSpot] = useState(0);
+  const [manualPaused, setManualPaused] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const [inView, setInView] = useState(false);
+  const [reduced, setReduced] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setReduced(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setReduced(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') { setInView(true); return; }
+    const io = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.05 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  // The spotlight is whichever card sits closest to the strip's center.
+  const updateSpotFromScroll = useCallback(() => {
+    const el = stripRef.current;
+    if (!el) return;
+    const center = el.scrollLeft + el.clientWidth / 2;
+    let best = 0;
+    let bestD = Infinity;
+    cardRefs.current.forEach((c, i) => {
+      if (!c) return;
+      const d = Math.abs(c.offsetLeft + c.offsetWidth / 2 - center);
+      if (d < bestD) { bestD = d; best = i; }
+    });
+    if (best !== spotRef.current) {
+      spotRef.current = best;
+      setSpot(best);
+    }
+  }, []);
+
+  const goTo = useCallback((i: number, behavior?: ScrollBehavior) => {
+    const el = stripRef.current;
+    const card = cardRefs.current[i];
+    if (!el || !card) return;
+    el.scrollTo({
+      left: card.offsetLeft + card.offsetWidth / 2 - el.clientWidth / 2,
+      behavior: behavior ?? (reduced ? 'auto' : 'smooth'),
+    });
+  }, [reduced]);
+
+  const holdSweep = useCallback((ms: number) => {
+    holdRef.current = true;
+    if (holdTimerRef.current) window.clearTimeout(holdTimerRef.current);
+    holdTimerRef.current = window.setTimeout(() => { holdRef.current = false; }, ms);
+  }, []);
+
+  // Center the first card on mount so it starts under the beam.
+  useEffect(() => {
+    goTo(0, 'auto');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Auto-sweep: advance the spotlight while playing, in view, and not held.
+  useEffect(() => {
+    if (manualPaused || reduced || !inView) return;
+    const id = window.setInterval(() => {
+      if (holdRef.current) return;
+      goTo((spotRef.current + 1) % tools.length);
+    }, SWEEP_MS);
+    return () => window.clearInterval(id);
+  }, [manualPaused, reduced, inView, goTo, tools.length]);
+
+  // Keep the spotlight in sync while scrolling / dragging / flinging.
+  useEffect(() => {
+    const el = stripRef.current;
+    if (!el) return;
+    let raf = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(updateSpotFromScroll);
+    };
+    el.addEventListener('scroll', onScroll, { passive: true });
+    updateSpotFromScroll();
+    return () => { el.removeEventListener('scroll', onScroll); cancelAnimationFrame(raf); };
+  }, [updateSpotFromScroll]);
+
+  // Mouse / pen drag with momentum. Touch uses native scrolling
+  // (touch-action: pan-x), so pointer drag only engages for mouse/pen.
+  const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+    if (e.button !== 0) return;
+    const el = stripRef.current;
+    if (!el) return;
+    if (inertiaRef.current) { cancelAnimationFrame(inertiaRef.current); inertiaRef.current = null; }
+    if (holdTimerRef.current) window.clearTimeout(holdTimerRef.current);
+    holdRef.current = true;
+    dragStateRef.current = { x: e.clientX, scroll: el.scrollLeft, lastX: e.clientX, lastT: performance.now(), vel: 0 };
+    dragMovedRef.current = 0;
+    el.setPointerCapture(e.pointerId);
+    setDragging(true);
+  };
+
+  const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const d = dragStateRef.current;
+    const el = stripRef.current;
+    if (!d || !el) return;
+    const now = performance.now();
+    const dt = Math.max(1, now - d.lastT);
+    const dx = e.clientX - d.x;
+    dragMovedRef.current = Math.max(dragMovedRef.current, Math.abs(dx));
+    // Velocity in px/ms, smoothed; positive = finger moved right.
+    d.vel = 0.7 * d.vel + 0.3 * ((e.clientX - d.lastX) / dt);
+    d.lastX = e.clientX;
+    d.lastT = now;
+    el.scrollLeft = d.scroll - dx;
+  };
+
+  const endDrag = () => {
+    const d = dragStateRef.current;
+    const el = stripRef.current;
+    if (!d || !el) return;
+    dragStateRef.current = null;
+    setDragging(false);
+    // Momentum fling: px/frame from the release velocity, decaying.
+    let v = d.vel * 16.7;
+    if (Math.abs(v) < 2) { holdSweep(RESUME_DELAY_MS); return; }
+    const step = () => {
+      v *= 0.94;
+      if (Math.abs(v) < 0.6) { inertiaRef.current = null; holdSweep(RESUME_DELAY_MS); return; }
+      el.scrollLeft += v;
+      inertiaRef.current = requestAnimationFrame(step);
+    };
+    inertiaRef.current = requestAnimationFrame(step);
+  };
+
+  const onTouchStart = () => {
+    if (holdTimerRef.current) window.clearTimeout(holdTimerRef.current);
+    holdRef.current = true;
+  };
+  const onTouchEnd = () => holdSweep(RESUME_DELAY_MS);
+
+  const stepSpot = (dir: 1 | -1) => {
+    const n = tools.length;
+    goTo((spotRef.current + dir + n) % n);
+    holdSweep(RESUME_DELAY_MS);
+  };
+
+  const onCardActivate = (i: number) => {
+    if (dragMovedRef.current > 6) return;
+    goTo(i);
+    holdSweep(RESUME_DELAY_MS);
+  };
+
+  const active = tools[spot];
+  const countWord = (n: number) => (lang === 'id' ? 'proyek' : n === 1 ? 'project' : 'projects');
+
   return (
-    <section id="keahlian" aria-labelledby="skills-heading" className="wrap" style={{ paddingTop: '9vh', paddingBottom: '9vh' }}>
+    <section id="keahlian" ref={sectionRef} aria-labelledby="skills-heading" className="wrap" style={{ paddingTop: '9vh', paddingBottom: '9vh' }}>
       <p className="mono-label">{t(ui.sections.skills, lang)}</p>
       <h2 id="skills-heading" data-reveal="up" className="section-title" style={{ fontSize: 'var(--t-xl)', marginTop: '1rem' }}>
         {t(ui.sections.skills, lang)}
@@ -97,30 +270,96 @@ export function Skills() {
       <p data-reveal="up" style={{ color: 'var(--c-muted)', marginTop: '0.75rem', maxWidth: '60ch' }}>
         {t(ui.sections.skillsNote, lang)}
       </p>
-      <div className="grid gap-10 md:grid-cols-3" style={{ marginTop: '3rem' }}>
+      <p data-reveal="up" className="font-hand" style={{ color: 'var(--c-accent)', fontSize: '1.5rem', marginTop: '0.5rem', transform: 'rotate(-1.5deg)', display: 'inline-block' }}>
+        {t(ui.skillsStrip.dragHint, lang)}
+      </p>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginTop: '1.25rem' }}>
         {skillGroups.map((g) => (
-          <div key={g.id} data-reveal="up">
-            <h3 className="font-chunky" style={{ fontSize: 'var(--t-m)', fontWeight: 700 }}>{t(g.title, lang)}</h3>
-            <ul style={{ listStyle: 'none', padding: 0, marginTop: '1rem' }}>
-              {g.techs
-                .filter((tech) => countProjects(tech) > 0)
-                .map((tech) => (
-                  <li
-                    key={tech}
-                    style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', padding: '0.7rem 0', borderTop: '1px solid var(--c-line)' }}
-                  >
-                    <span style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', fontWeight: 600, minWidth: 0 }}>
-                      <TechIcon tech={tech} />
-                      {tech}
-                    </span>
-                    <span className="font-mono" style={{ color: 'var(--c-accent)', fontSize: '0.85rem', whiteSpace: 'nowrap' }}>
-                      {countProjects(tech)} {lang === 'id' ? 'proyek' : 'projects'}
-                    </span>
-                  </li>
-                ))}
-            </ul>
-          </div>
+          <span
+            key={g.id}
+            className="font-mono"
+            style={{ border: '1px solid var(--c-line)', borderRadius: 999, padding: '0.3rem 0.75rem', fontSize: '0.8rem', color: 'var(--c-muted)' }}
+          >
+            {t(g.title, lang)} · {g.techs.length} {t(ui.skillsStrip.toolCount, lang)}
+          </span>
         ))}
+      </div>
+
+      <div className="tools-strip-wrap" style={{ position: 'relative', marginTop: '2rem' }}>
+        <div
+          ref={stripRef}
+          className={`tools-strip${dragging ? ' tools-strip--dragging' : ''}`}
+          role="region"
+          aria-label={t(ui.sections.skills, lang)}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={endDrag}
+          onPointerCancel={endDrag}
+          onTouchStart={onTouchStart}
+          onTouchEnd={onTouchEnd}
+          onDragStart={(e) => e.preventDefault()}
+        >
+          <ul style={{ display: 'flex', gap: '1rem', listStyle: 'none', padding: '0.75rem 0.25rem', margin: 0 }}>
+            {tools.map((tech, i) => {
+              const n = countProjects(tech);
+              const isActive = i === spot;
+              return (
+                <li
+                  key={tech}
+                  ref={(el) => { cardRefs.current[i] = el; }}
+                  className={`tools-card${isActive ? ' tools-card--active' : ''}`}
+                  tabIndex={0}
+                  aria-current={isActive || undefined}
+                  onClick={() => onCardActivate(i)}
+                  onFocus={() => onCardActivate(i)}
+                >
+                  {isActive && <span className="tools-card__badge">{t(ui.skillsStrip.spotlightBadge, lang)}</span>}
+                  <TechIcon tech={tech} light size={40} />
+                  <span className="font-chunky tools-card__name">{tech}</span>
+                  <span className="tools-card__count">{isActive ? `— ${n} ${countWord(n)} —` : `${n} ${countWord(n)}`}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+        <div className="tools-beam" aria-hidden="true" />
+        <button
+          type="button"
+          className="tools-strip__arrow tools-strip__arrow--prev"
+          aria-label={t(ui.skillsStrip.prevTool, lang)}
+          onClick={() => stepSpot(-1)}
+        >
+          ‹
+        </button>
+        <button
+          type="button"
+          className="tools-strip__arrow tools-strip__arrow--next"
+          aria-label={t(ui.skillsStrip.nextTool, lang)}
+          onClick={() => stepSpot(1)}
+        >
+          ›
+        </button>
+      </div>
+
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '1rem', marginTop: '1.25rem' }}>
+        <button
+          type="button"
+          className="btn-chunky-ghost"
+          data-testid="sweep-toggle"
+          aria-pressed={manualPaused}
+          onClick={() => setManualPaused((p) => !p)}
+        >
+          {manualPaused ? `▶ ${t(ui.skillsStrip.resumeSweep, lang)}` : `⏸ ${t(ui.skillsStrip.sweeping, lang)}`}
+        </button>
+        <p className="font-mono" data-testid="spotlight-label" style={{ color: 'var(--c-accent)', fontSize: '0.9rem', margin: 0 }}>
+          ★ {active} {t(ui.skillsStrip.spotlight, lang)}
+        </p>
+        <div className="tools-progress" role="progressbar" aria-valuenow={spot + 1} aria-valuemin={1} aria-valuemax={tools.length} aria-label={t(ui.sections.skills, lang)}>
+          <div className="tools-progress__fill" style={{ width: `${((spot + 1) / tools.length) * 100}%` }} />
+        </div>
+        <span className="font-mono" data-testid="spotlight-position" style={{ color: 'var(--c-muted)', fontSize: '0.85rem', fontVariantNumeric: 'tabular-nums' }}>
+          {spot + 1} / {tools.length}
+        </span>
       </div>
     </section>
   );

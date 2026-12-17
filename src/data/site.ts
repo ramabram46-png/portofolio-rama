@@ -483,14 +483,26 @@ export const ui = {
     },
     skills: { id: 'Alat yang saya pakai', en: 'Tools I use' },
     skillsNote: {
-      id: 'Angka di kanan adalah jumlah proyek di halaman ini yang memakai teknologi itu.',
-      en: 'The number on the right is how many projects on this page use that technology.',
+      id: 'Sorotan menyapu stack — seret strip-nya untuk menjelajah. Angka di kartu adalah jumlah proyek di halaman ini yang memakai teknologi itu.',
+      en: 'The spotlight sweeps the stack — drag the strip to explore. The number on a card is how many projects on this page use that technology.',
     },
     contact: { id: 'Kontak', en: 'Contact' },
     contactNote: {
       id: 'Paling cepat dibalas lewat email.',
       en: 'Email gets the fastest reply.',
     },
+  },
+  // Fusion 8+12 B (17 Des 2026) — Tools strip: spotlight sweep + drag.
+  skillsStrip: {
+    dragHint: { id: 'Seret strip-nya!', en: 'Drag the strip!' },
+    spotlight: { id: 'sedang disorot', en: 'is in the spotlight' },
+    sweeping: { id: 'Menyapu…', en: 'Sweeping…' },
+    pauseSweep: { id: 'Jeda sapuan', en: 'Pause sweep' },
+    resumeSweep: { id: 'Lanjutkan sapuan', en: 'Resume sweep' },
+    spotlightBadge: { id: '★ Sorotan', en: '★ Spotlight' },
+    toolCount: { id: 'alat', en: 'tools' },
+    prevTool: { id: 'Alat sebelumnya', en: 'Previous tool' },
+    nextTool: { id: 'Alat berikutnya', en: 'Next tool' },
   },
   finder: {
     title: { id: 'Semua Proyek', en: 'All Projects' },
