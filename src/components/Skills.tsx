@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { countProjects, skillGroups, t, ui } from '@/data/site';
 import { useLang } from './LangContext';
+import { GrabHand, Sparkle, StarburstBadge } from './Doodles';
 
 // Real brand logos (Simple Icons, brand colors) served locally from
 // public/icons/. Two items have no brand logo, so they use a minimal
@@ -149,6 +150,10 @@ export function Skills() {
     const el = stripRef.current;
     const card = cardRefs.current[i];
     if (!el || !card) return;
+    // A user-initiated jump (arrow / card click / sweep) must win over a
+    // running momentum fling, otherwise the fling keeps overwriting the
+    // scroll position frame by frame and the jump never lands.
+    if (inertiaRef.current) { cancelAnimationFrame(inertiaRef.current); inertiaRef.current = null; }
     el.scrollTo({
       left: card.offsetLeft + card.offsetWidth / 2 - el.clientWidth / 2,
       behavior: behavior ?? (reduced ? 'auto' : 'smooth'),
@@ -260,16 +265,24 @@ export function Skills() {
 
   const active = tools[spot];
   const countWord = (n: number) => (lang === 'id' ? 'proyek' : n === 1 ? 'project' : 'projects');
+  const pct = ((spot + 1) / tools.length) * 100;
+  // Keep the floating progress label inside the track on both ends.
+  const labelPct = Math.min(92, Math.max(8, pct));
 
   return (
     <section id="keahlian" ref={sectionRef} aria-labelledby="skills-heading" className="wrap" style={{ paddingTop: '9vh', paddingBottom: '9vh' }}>
       <p className="mono-label">{t(ui.sections.skills, lang)}</p>
-      <h2 id="skills-heading" data-reveal="up" className="section-title" style={{ fontSize: 'var(--t-xl)', marginTop: '1rem' }}>
+      <p className="journey__pill" data-reveal="up" style={{ marginTop: '1rem' }}>{t(ui.skillsStrip.stackPill, lang)}</p>
+      <h2 id="skills-heading" data-reveal="up" className="chunky-name" style={{ fontSize: 'var(--t-xl)', marginTop: '1rem' }}>
         {t(ui.sections.skills, lang)}
       </h2>
       <p data-reveal="up" style={{ color: 'var(--c-muted)', marginTop: '0.75rem', maxWidth: '60ch' }}>
         {t(ui.sections.skillsNote, lang)}
       </p>
+      <div data-reveal="up" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', gap: '0.25rem 1.5rem', marginTop: '0.5rem', maxWidth: '60ch' }}>
+        <p style={{ color: 'var(--c-muted)', fontSize: '0.9rem', margin: 0 }}>{t(ui.skillsStrip.beamNote, lang)}</p>
+        <p className="font-mono" style={{ color: 'var(--c-accent)', fontSize: '0.85rem', margin: 0 }}>{tools.length} {t(ui.skillsStrip.toolsCounting, lang)}</p>
+      </div>
       <p data-reveal="up" className="font-hand" style={{ color: 'var(--c-accent)', fontSize: '1.5rem', marginTop: '0.5rem', transform: 'rotate(-1.5deg)', display: 'inline-block' }}>
         {t(ui.skillsStrip.dragHint, lang)}
       </p>
@@ -286,6 +299,19 @@ export function Skills() {
       </div>
 
       <div className="tools-strip-wrap" style={{ position: 'relative', marginTop: '2rem' }}>
+        {/* Diagonal spotlight cone from above the section, like the mockup:
+            narrow at the top, wide at the bottom, pooled on the active card. */}
+        <div className="tools-beam" aria-hidden="true" />
+        <span className="tools-beam__sparkle" aria-hidden="true" style={{ top: '-5.5rem', left: 'calc(50% + 6rem)' }}><Sparkle size={20} /></span>
+        <span className="tools-beam__sparkle" aria-hidden="true" style={{ top: '-3.5rem', left: 'calc(50% - 9rem)', animationDelay: '0.8s' }}><Sparkle size={14} color="#FF7A1A" /></span>
+        {/* Cartoon glove hand + "drag me" doodle, hovering over the active
+            card (which is always centered in the strip). */}
+        <div className="tools-hand" aria-hidden="true" style={{ left: 'calc(50% - clamp(8rem, 15vw, 10rem))', top: '-1.5rem' }}>
+          <GrabHand size={80} />
+          <span className="font-hand" style={{ color: 'var(--c-cream)', fontSize: '1.25rem', transform: 'rotate(-6deg)', display: 'inline-block', marginLeft: '-0.5rem', marginTop: '0.4rem', whiteSpace: 'nowrap' }}>
+            {t(ui.skillsStrip.dragMe, lang)}
+          </span>
+        </div>
         <div
           ref={stripRef}
           className={`tools-strip${dragging ? ' tools-strip--dragging' : ''}`}
@@ -299,7 +325,7 @@ export function Skills() {
           onTouchEnd={onTouchEnd}
           onDragStart={(e) => e.preventDefault()}
         >
-          <ul style={{ display: 'flex', gap: '1rem', listStyle: 'none', padding: '0.75rem 0.25rem', margin: 0 }}>
+          <ul className="tools-strip__list">
             {tools.map((tech, i) => {
               const n = countProjects(tech);
               const isActive = i === spot;
@@ -313,8 +339,12 @@ export function Skills() {
                   onClick={() => onCardActivate(i)}
                   onFocus={() => onCardActivate(i)}
                 >
-                  {isActive && <span className="tools-card__badge">{t(ui.skillsStrip.spotlightBadge, lang)}</span>}
-                  <TechIcon tech={tech} light size={40} />
+                  {isActive && (
+                    <span className="tools-card__badge" aria-hidden="true">
+                      <StarburstBadge size={92} line1={t(ui.skillsStrip.spotlightBadge, lang)} line2="" fontSize={13} />
+                    </span>
+                  )}
+                  <TechIcon tech={tech} light size={56} />
                   <span className="font-chunky tools-card__name">{tech}</span>
                   <span className="tools-card__count">{isActive ? `— ${n} ${countWord(n)} —` : `${n} ${countWord(n)}`}</span>
                 </li>
@@ -322,7 +352,6 @@ export function Skills() {
             })}
           </ul>
         </div>
-        <div className="tools-beam" aria-hidden="true" />
         <button
           type="button"
           className="tools-strip__arrow tools-strip__arrow--prev"
@@ -351,11 +380,21 @@ export function Skills() {
         >
           {manualPaused ? `▶ ${t(ui.skillsStrip.resumeSweep, lang)}` : `⏸ ${t(ui.skillsStrip.sweeping, lang)}`}
         </button>
-        <p className="font-mono" data-testid="spotlight-label" style={{ color: 'var(--c-accent)', fontSize: '0.9rem', margin: 0 }}>
-          ★ {active} {t(ui.skillsStrip.spotlight, lang)}
+        <p style={{ margin: 0, lineHeight: 1.35 }}>
+          <span className="font-mono" style={{ display: 'block', color: 'var(--c-muted)', fontSize: '0.7rem', letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+            {t(ui.skillsStrip.sweepLabel, lang)}
+          </span>
+          <span className="font-mono" data-testid="spotlight-label" style={{ color: 'var(--c-accent)', fontSize: '0.9rem' }}>
+            ★ {active} {t(ui.skillsStrip.spotlight, lang)}
+          </span>
         </p>
-        <div className="tools-progress" role="progressbar" aria-valuenow={spot + 1} aria-valuemin={1} aria-valuemax={tools.length} aria-label={t(ui.sections.skills, lang)}>
-          <div className="tools-progress__fill" style={{ width: `${((spot + 1) / tools.length) * 100}%` }} />
+        <div className="tools-progress-wrap">
+          <span className="tools-progress__label" style={{ left: `${labelPct}%` }}>{active}</span>
+          <div className="tools-progress" role="progressbar" aria-valuenow={spot + 1} aria-valuemin={1} aria-valuemax={tools.length} aria-label={t(ui.sections.skills, lang)}>
+            <div className="tools-progress__fill" style={{ width: `${pct}%` }} />
+            <span className="tools-progress__knob" style={{ left: `${pct}%` }} aria-hidden="true" />
+          </div>
+          <div className="tools-progress__ends" aria-hidden="true"><span>START</span><span>END</span></div>
         </div>
         <span className="font-mono" data-testid="spotlight-position" style={{ color: 'var(--c-muted)', fontSize: '0.85rem', fontVariantNumeric: 'tabular-nums' }}>
           {spot + 1} / {tools.length}

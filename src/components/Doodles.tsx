@@ -21,8 +21,10 @@ export function PlusMark({ size = 18, color = '#FFD60A', style }: { size?: numbe
   );
 }
 
-/** Yellow starburst badge with two lines of chunky text ("FULLSTACK DEV"). */
-export function StarburstBadge({ size = 96, style }: { size?: number; style?: CSSProperties }) {
+/** Yellow starburst badge. Default text is the hero "FULLSTACK DEV" lines;
+    pass `line1` (and optional `line2`) for a custom badge, e.g. the Tools
+    spotlight badge. */
+export function StarburstBadge({ size = 96, style, line1 = 'FULLSTACK', line2 = 'DEV ★', fontSize = 15 }: { size?: number; style?: CSSProperties; line1?: string; line2?: string; fontSize?: number }) {
   // 16-point starburst, computed once per render (cheap, static shape).
   const cx = 60;
   const cy = 60;
@@ -32,25 +34,46 @@ export function StarburstBadge({ size = 96, style }: { size?: number; style?: CS
     const a = (Math.PI * i) / 16 - Math.PI / 2;
     points.push(`${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`);
   }
+  const single = line2 === '';
   return (
     <svg width={size} height={size} viewBox="0 0 120 120" aria-hidden="true" style={style}>
       <polygon points={points.join(' ')} fill="#FFD60A" stroke="#160B02" strokeWidth="2.5" strokeLinejoin="round" />
       <text
         x="60"
-        y="54"
+        y={single ? 66 : 54}
         textAnchor="middle"
-        style={{ fontFamily: 'var(--f-chunky)', fontWeight: 800, fontSize: 15, fill: '#160B02', letterSpacing: '0.02em' }}
+        style={{ fontFamily: 'var(--f-chunky)', fontWeight: 800, fontSize, fill: '#160B02', letterSpacing: '0.02em' }}
       >
-        FULLSTACK
+        {line1}
       </text>
-      <text
-        x="60"
-        y="74"
-        textAnchor="middle"
-        style={{ fontFamily: 'var(--f-chunky)', fontWeight: 800, fontSize: 15, fill: '#160B02', letterSpacing: '0.02em' }}
-      >
-        DEV ★
-      </text>
+      {!single && (
+        <text
+          x="60"
+          y="74"
+          textAnchor="middle"
+          style={{ fontFamily: 'var(--f-chunky)', fontWeight: 800, fontSize, fill: '#160B02', letterSpacing: '0.02em' }}
+        >
+          {line2}
+        </text>
+      )}
+    </svg>
+  );
+}
+
+/** Cartoon glove hand pointing down-left, for the "drag me" doodle on the
+    Tools strip. Long index finger + yellow cuff so it reads as a glove even
+    at small sizes; the internal strokes read as finger separations. */
+export function GrabHand({ size = 64, style }: { size?: number; style?: CSSProperties }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 72 72" fill="#FFF3D6" stroke="#160B02" strokeWidth="2.5" strokeLinejoin="round" aria-hidden="true" style={style}>
+      {/* Index finger, long, pointing down-left */}
+      <rect x="12" y="26" width="11" height="34" rx="5.5" transform="rotate(35 17 43)" />
+      {/* Palm */}
+      <rect x="28" y="12" width="26" height="24" rx="11" transform="rotate(8 41 24)" />
+      {/* Thumb bump */}
+      <circle cx="50" cy="30" r="5" />
+      {/* Cuff, yellow so it reads as a glove */}
+      <rect x="38" y="2" width="24" height="11" rx="4" fill="#FFD60A" transform="rotate(-8 50 7)" />
     </svg>
   );
 }

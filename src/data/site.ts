@@ -483,8 +483,8 @@ export const ui = {
     },
     skills: { id: 'Alat yang saya pakai', en: 'Tools I use' },
     skillsNote: {
-      id: 'Sorotan menyapu stack — seret strip-nya untuk menjelajah. Angka di kartu adalah jumlah proyek di halaman ini yang memakai teknologi itu.',
-      en: 'The spotlight sweeps the stack — drag the strip to explore. The number on a card is how many projects on this page use that technology.',
+      id: 'Sorotan menyapu stack — seret strip-nya! Angka di kartu adalah jumlah proyek di halaman ini yang memakai teknologi itu.',
+      en: 'The spotlight sweeps the stack — drag the strip! The number on a card is how many projects on this page use that technology.',
     },
     contact: { id: 'Kontak', en: 'Contact' },
     contactNote: {
@@ -493,8 +493,14 @@ export const ui = {
     },
   },
   // Fusion 8+12 B (17 Des 2026) — Tools strip: spotlight sweep + drag.
+  // Phase 10: closer to the mockup — big beam, huge active card, starburst.
   skillsStrip: {
     dragHint: { id: 'Seret strip-nya!', en: 'Drag the strip!' },
+    stackPill: { id: '★ Stack saya — terus bertumbuh', en: '★ My stack — always growing' },
+    beamNote: { id: 'Sorotan jalan sendiri — kamu yang pegang kendali.', en: 'The beam moves on its own — you take the wheel.' },
+    toolsCounting: { id: 'alat — dan terus bertambah!', en: 'tools — and counting!' },
+    dragMe: { id: 'seret aku', en: 'drag me' },
+    sweepLabel: { id: 'Sapuan sorotan', en: 'Spotlight sweep' },
     spotlight: { id: 'sedang disorot', en: 'is in the spotlight' },
     sweeping: { id: 'Menyapu…', en: 'Sweeping…' },
     pauseSweep: { id: 'Jeda sapuan', en: 'Pause sweep' },
