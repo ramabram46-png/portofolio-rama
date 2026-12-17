@@ -317,6 +317,16 @@ export function Skills() {
           className={`tools-strip${dragging ? ' tools-strip--dragging' : ''}`}
           role="region"
           aria-label={t(ui.sections.skills, lang)}
+          /* Phase 11c: do NOT put data-lenis-prevent here. It looks like
+             the right call (Finder/AllProjects use it), but the global
+             rule `.lenis [data-lenis-prevent] { overscroll-behavior:
+             contain; }` then applies to the strip — and since the strip
+             cannot scroll vertically (overflow-y hidden), a vertical
+             swipe starting on it has nowhere to chain to: the page
+             never scrolls. Verified by probe: with the attribute the
+             swipe fires zero scroll events; without it the page scrolls
+             7487 -> 7864. Lenis already leaves the strip alone on its
+             own (native path), so no attribute is needed. */
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={endDrag}

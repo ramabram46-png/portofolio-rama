@@ -664,7 +664,22 @@ html:not(.js) #loader, #loader[hidden] { display: none; }
   overflow-y: hidden;
   scrollbar-width: none;
   cursor: grab;
-  touch-action: pan-x;
+  /* Phase 11c: pan-x ALONE was half the m8 bug — it tells the browser
+     to handle horizontal pans only, so a vertical swipe starting on the
+     strip never scrolled the page. pan-x pan-y lets the browser run the
+     strip horizontally AND the page vertically; the gesture direction
+     decides, like any horizontal carousel. The other half was
+     data-lenis-prevent on the strip (now removed — see Skills.tsx):
+     its global rule sets overscroll-behavior: contain, which blocks
+     the vertical gesture from chaining to the page. Both fixes are
+     needed; either one alone still fails the swipe. */
+  touch-action: pan-x pan-y;
+  /* Phase 11b: a rightward swipe past the left end used to trigger the
+     browser's overscroll history navigation (back gesture) on mobile —
+     the page jumped to about:blank mid-drag, twice, always on the
+     left-end drag. Contain the overscroll on this scroller so a swipe
+     past either end can never navigate away from the page. */
+  overscroll-behavior-x: none;
   scroll-snap-type: x proximity;
   -webkit-overflow-scrolling: touch;
   /* Slight conveyor tilt, like the mockup strip (arrows + beam stay level). */
@@ -675,8 +690,14 @@ html:not(.js) #loader, #loader[hidden] { display: none; }
 .tools-strip::-webkit-scrollbar { display: none; }
 .tools-strip--dragging { cursor: grabbing; scroll-snap-type: none; }
 /* Tall vertical padding so the scaled active card + its starburst fit
-   inside the scroll box instead of being clipped at the strip edges. */
-.tools-strip__list { display: flex; gap: 1rem; list-style: none; padding: 4.25rem 0.25rem 3rem; margin: 0; }
+   inside the scroll box instead of being clipped at the strip edges.
+   Horizontal end padding (Phase 11): half a viewport minus half a card,
+   so the FIRST and LAST cards can be centered under the beam — without it
+   max scrollLeft (scrollWidth - clientWidth) falls short of the scroll
+   position needed to center an end card and the spotlight stalls at 21/23.
+   width: max-content is required: a fill-width flex list would put the
+   trailing padding at the container edge, not after the last card. */
+.tools-strip__list { display: flex; gap: 1rem; list-style: none; width: max-content; padding: 4.25rem calc(50% - 104px) 3rem; margin: 0; }
 .tools-card {
   flex: 0 0 auto;
   width: 208px;
@@ -823,7 +844,7 @@ html:not(.js) #loader, #loader[hidden] { display: none; }
   margin-top: 0.35rem;
 }
 @media (max-width: 640px) {
-  .tools-strip__list { padding: 3.5rem 0.25rem 2.75rem; }
+  .tools-strip__list { width: max-content; padding: 3.5rem calc(50% - 88px) 2.75rem; }
   .tools-card { width: 176px; min-height: 180px; }
   .tools-card__name { font-size: 1.1rem; }
   .tools-card > img, .tools-card > svg { width: 44px; height: 44px; }
