@@ -162,3 +162,11 @@ Blueprint sheet: "SHEET NOT FOUND", dimension lines, mono "404 — halaman ini t
 - **Bug yang ditemukan saat verifikasi:** reveal `scale` di `src/engine/reveal.ts` meninggalkan `clip-path: inset(0%)` inline di kolom — hint di bawah kolom jadi terpotong (tidak ter-paint, tidak bisa diklik). Perbaikan: `clearProps: 'clipPath'` saat tween scale/clip selesai (hasil visual identik, clip hanya mask selama animasi).
 - **Verifikasi:** build bersih; Playwright 26/26 (desktop 1280 + mobile 390): hint terlihat, ×/drag/timer menutup + localStorage, kunjungan kedua tanpa hint, toggle ID/EN, 0 console error, 0 overflow.
 - **Catatan:** di viewport 800px, sub-line bubble sedikit di bawah fold (judul + × terlihat); di viewport ≥870px seluruh bubble terlihat.
+
+## Phase 6: Journey timeline — Fusion 1 (17 Des 2026, pilihan Rama "Fusion 1 gas")
+
+- **Brief:** section Journey jadi timeline jalur berliku mengikuti mockup Fusion 1 — garis kuning putus-putus meliuk menghubungkan 4 kartu milestone dengan node bernomor 01–04.
+- **Yang berubah:** judul chunky oranye + pill dashed "✦ Linimasa Karier" + subtitle tetap; kartu chunky 2026 oranye (badge "★ Sekarang", chip React/.NET/Flutter), 2023 kuning (chip E-Commerce/QA Automation/CI/CD), 2021 navy ber-border kuning (chip Banking/Enterprise/Java), 2016 krem (chip B.Sc./Computer Science/Salatiga); monogram lingkaran AG/AO/HE/SWCU (inisial nama perusahaan asli); garis SVG dashed kuning (desktop) melewati pusat node terukur (01 (99.8, 10.2), 02 (41.8, 34.3), 03 (58.2, 62.9), 04 (41.8, 87.1)); mobile jadi rail vertikal dashed di kiri dengan node di atasnya; flag "✦ Perjalanan Berlanjut →" di bawah; garis dimensi lama (`.dim-line`) dihapus.
+- **Data:** semua teks dari `site.ts` (chapters + field `chips`/`badge` baru); TIDAK dipakai dari mockup: chip "REST APIs", "PostgreSQL", GitHub, proyek/timeline karangan.
+- **Yang TIDAK berubah:** hero, kartu Terminal + fisika, kartu tur (Phase 5), Finder MacBook, loader, dock, font, section lain; reveal-animation tetap ada dan menghormati reduced-motion.
+- **Verifikasi:** build bersih; Playwright 25/25 (desktop 1280 + mobile 390): path melewati node (jarak 0,2–2,9%), data 4 chapter benar, warna kartu sesuai, toggle ID/EN, 0 console error, 0 overflow.

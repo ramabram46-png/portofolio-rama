@@ -97,6 +97,9 @@ export const chapters = [
       en: 'Apps used by tens of thousands of people and by directors, rebuilt from scratch.',
     },
     role: { id: 'Fullstack Engineer — AGIT', en: 'Fullstack Engineer — AGIT' },
+    // Chips are the real stack focus (hero facts), not mockup inventions.
+    chips: ['React', '.NET', 'Flutter'],
+    badge: { id: '★ Sekarang', en: '★ Now · Present' },
   },
   {
     no: '02',
@@ -109,6 +112,10 @@ export const chapters = [
       en: 'Keeping the online store running, and automating tests that used to be manual.',
     },
     role: { id: 'Application Support & Software Engineer — Astra Otoparts', en: 'Application Support & Software Engineer — Astra Otoparts' },
+    // Grounded in this chapter's real work: astraotoshop e-commerce
+    // support, Appium test automation, CI/CD via IIS.
+    chips: ['E-Commerce', 'QA Automation', 'CI/CD'],
+    badge: null,
   },
   {
     no: '03',
@@ -121,6 +128,9 @@ export const chapters = [
       en: 'Enterprise banking systems for major banks, from new modules to testing.',
     },
     role: { id: 'Application Engineer — Hitachi Ebworx', en: 'Application Engineer — Hitachi Ebworx' },
+    // Grounded: enterprise banking systems, Java stack (site.ts body).
+    chips: ['Banking', 'Enterprise', 'Java'],
+    badge: null,
   },
   {
     no: '04',
@@ -133,6 +143,9 @@ export const chapters = [
       en: 'Computer Science in Salatiga. GPA 3.41.',
     },
     role: { id: 'S1 Ilmu Komputer — IPK 3.41', en: 'BSc Computer Science — GPA 3.41' },
+    // Grounded: the degree, the field, the city.
+    chips: ['B.Sc.', 'Computer Science', 'Salatiga'],
+    badge: null,
   },
 ];
 
@@ -460,6 +473,9 @@ export const ui = {
       id: 'Empat bab, lima tahun: dari sistem perbankan sampai aplikasi 30.000 pengguna.',
       en: 'Four chapters, five years: from banking systems to an app with 30,000 users.',
     },
+    // Fusion 1 (17 Des 2026) — Journey timeline labels, from the mockup.
+    timelinePill: { id: '✦ Linimasa Karier', en: '✦ My Career Timeline' },
+    journeyContinues: { id: 'Perjalanan Berlanjut', en: 'The Journey Continues' },
     projects: { id: 'Proyek', en: 'Work' },
     projectsNote: {
       id: 'Klik dua kali pada folder untuk membuka studi kasus.',
