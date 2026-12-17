@@ -1,7 +1,8 @@
 // Content file — single source of truth for every visible string.
 // All facts come from the owner's CV only. No salary, no grade, no GitHub anywhere.
 // Assumptions (mirrored in DESIGN.md):
-// - Profile photo is 150x150 (low-res). Owner should supply a higher-res portrait.
+// - Profile photo is Rama's own Instagram portrait (1440x1799, 26 Feb 2022,
+//   black shirt, round glasses, dark background) — sharp at card size.
 // - site.url is provisional until the Vercel deployment URL is confirmed.
 
 export type Lang = 'id' | 'en';

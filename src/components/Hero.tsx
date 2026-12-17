@@ -6,73 +6,11 @@ import { hero, site, t, ui } from '@/data/site';
 import { prefersReducedMotion } from '@/engine/env';
 import { useLang } from './LangContext';
 
-// Network-nodes graphic, drawn after the real AGIT lanyard: maroon + orange
-// dots joined by thin grey lines. Procedural SVG, fixed coordinates so the
-// net looks identical on every render (viewBox 320x280 = middle zone size).
-const NODES: Array<{ x: number; y: number; r: number; c: string }> = [
-  { x: 18, y: 30, r: 3, c: '#7A1E2B' },
-  { x: 52, y: 14, r: 2.5, c: '#7A1E2B' },
-  { x: 88, y: 44, r: 5.5, c: '#E8721C' },
-  { x: 120, y: 22, r: 2.5, c: '#7A1E2B' },
-  { x: 150, y: 48, r: 3, c: '#7A1E2B' },
-  { x: 30, y: 78, r: 2.5, c: '#E8721C' },
-  { x: 70, y: 92, r: 3, c: '#7A1E2B' },
-  { x: 108, y: 74, r: 2.5, c: '#7A1E2B' },
-  { x: 140, y: 100, r: 5, c: '#E8721C' },
-  { x: 165, y: 70, r: 2.5, c: '#7A1E2B' },
-  { x: 20, y: 130, r: 3, c: '#7A1E2B' },
-  { x: 58, y: 150, r: 2.5, c: '#E8721C' },
-  { x: 96, y: 128, r: 3, c: '#7A1E2B' },
-  { x: 130, y: 160, r: 2.5, c: '#7A1E2B' },
-  { x: 160, y: 140, r: 3, c: '#E8721C' },
-  { x: 40, y: 200, r: 5, c: '#7A1E2B' },
-  { x: 84, y: 210, r: 2.5, c: '#7A1E2B' },
-  { x: 120, y: 195, r: 3, c: '#E8721C' },
-  { x: 150, y: 230, r: 2.5, c: '#7A1E2B' },
-  { x: 170, y: 200, r: 2.5, c: '#7A1E2B' },
-];
-
-const LINKS: Array<[number, number]> = [
-  [0, 1], [0, 2], [1, 2], [2, 3], [2, 4], [3, 4],
-  [0, 5], [2, 6], [5, 6], [6, 7], [7, 8], [4, 8],
-  [8, 9], [6, 10], [7, 11], [10, 11], [11, 12], [8, 12],
-  [12, 13], [13, 14], [12, 15], [11, 15], [15, 16], [16, 17],
-  [15, 17], [17, 18], [17, 19], [13, 18], [14, 19], [10, 15],
-  [5, 10], [1, 3],
-];
-
-function AgitNodes() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 320 280"
-      preserveAspectRatio="none"
-      style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }}
-    >
-      {LINKS.map(([a, b], i) => (
-        <line
-          key={i}
-          x1={NODES[a].x}
-          y1={NODES[a].y}
-          x2={NODES[b].x}
-          y2={NODES[b].y}
-          stroke="#555555"
-          strokeWidth={0.9}
-          opacity={0.5}
-        />
-      ))}
-      {NODES.map((n, i) => (
-        <circle key={i} cx={n.x} cy={n.y} r={n.r} fill={n.c} />
-      ))}
-    </svg>
-  );
-}
-
 // ---------------------------------------------------------------------------
-// Playable lanyard card physics (transform-only, GSAP).
-// The card hangs from a pivot at the strap: drag it anywhere, the strap
-// stretches, it swings like a pendulum on release, a fast horizontal flick
-// spins it (and flips it to the contact back face), and it sways gently idle.
+// Terminal ID card — Gaya 2 (pilihan Rama, 17 Des 2026).
+// A restrained dark zsh window on the same orange lanyard: title bar with
+// three dots, one whoami line, portrait + role, AGIT branding, nothing
+// invented (no barcode, QR, fake ID number, fake JSON, fake status rows).
 // ---------------------------------------------------------------------------
 const STRAP_REST = 40;
 const STRAP_BASE = 120; // strap element height; visual height = scaleY * 120
@@ -82,6 +20,23 @@ type CardState = { x: number; y: number; rot: number; tiltY: number; flipY: numb
 // Elastic resistance: the further you pull, the heavier it gets (asymptotic).
 const resist = (v: number, cap: number) => (cap * v) / (cap + Math.abs(v));
 
+// Terminal palette (restrained: one green, one yellow, muted greys).
+const TERM = {
+  bg: '#0B1220',
+  bar: '#111A2E',
+  line: '#1E2B45',
+  fg: '#E6EDF3',
+  muted: '#8B9BB4',
+  green: '#4ADE80',
+  yellow: '#FFD60A',
+};
+const MONO = "'var(--font-jetbrains)', ui-monospace, 'JetBrains Mono', Menlo, monospace";
+
+// Playable lanyard card physics (transform-only, GSAP), tuned smooth:
+// gentle idle sway, calm elastic settle, capped spin so a flick never
+// whirls the card wildly. The card hangs from a pivot at the strap: drag
+// it anywhere, the strap stretches, it swings like a pendulum on release,
+// a fast horizontal flick spins it (and flips it to the contact back face).
 export function Hero() {
   const { lang } = useLang();
   const strapRef = useRef<HTMLDivElement>(null);
@@ -111,8 +66,8 @@ export function Hero() {
   const startIdle = () => {
     if (reduced.current) return;
     gsap.to(st.current, {
-      rot: 1.4,
-      duration: 2.6,
+      rot: 1.0,
+      duration: 3.2,
       ease: 'sine.inOut',
       yoyo: true,
       repeat: -1,
@@ -128,7 +83,7 @@ export function Hero() {
     if (elastic && !reduced.current) {
       gsap.to(s, {
         x: 0, y: 0, rot: 0, tiltY: 0, strapH: STRAP_REST, flipY: flipTarget,
-        duration: 1.6, ease: 'elastic.out(1, 0.35)', onUpdate: apply, onComplete: startIdle,
+        duration: 1.4, ease: 'elastic.out(1, 0.5)', onUpdate: apply, onComplete: startIdle,
       });
     } else {
       gsap.to(s, {
@@ -195,8 +150,8 @@ export function Hero() {
     const last = recent[recent.length - 1] ?? d.samples[d.samples.length - 1];
     const dt = Math.max(1, last.t - first.t);
     const vx = (last.x - first.x) / dt; // px per ms
-    const doFlip = Math.abs(vx) > 1.1;
-    const spin = Math.abs(vx) > 0.55 ? Math.max(-720, Math.min(720, vx * 320)) : 0;
+    const doFlip = Math.abs(vx) > 1.2;
+    const spin = Math.abs(vx) > 0.55 ? Math.max(-360, Math.min(360, vx * 220)) : 0;
     if (doFlip) {
       gsap.to(s, { flipY: s.flipY + 180, duration: 0.9, ease: 'power2.inOut', onUpdate: apply });
     }
@@ -210,8 +165,37 @@ export function Hero() {
     }
   };
 
+  // Yellow corner brackets around the portrait (pure CSS, no image).
+  const bracket = (pos: React.CSSProperties) => (
+    <span
+      aria-hidden="true"
+      style={{
+        position: 'absolute', width: 14, height: 14,
+        borderColor: TERM.yellow, borderStyle: 'solid', borderWidth: 0, ...pos,
+      }}
+    />
+  );
+
+  const titleBar = (
+    <div
+      style={{
+        display: 'flex', alignItems: 'center', gap: 8, padding: '10px 12px',
+        background: TERM.bar, borderBottom: `1px solid ${TERM.line}`,
+      }}
+    >
+      <span aria-hidden="true" style={{ width: 11, height: 11, borderRadius: '50%', background: '#FF5F57' }} />
+      <span aria-hidden="true" style={{ width: 11, height: 11, borderRadius: '50%', background: '#FEBC2E' }} />
+      <span aria-hidden="true" style={{ width: 11, height: 11, borderRadius: '50%', background: '#28C840' }} />
+      <span style={{ flex: 1 }} aria-hidden="true" />
+      <span style={{ fontFamily: MONO, fontSize: '0.78rem', color: TERM.muted }}>
+        zsh — employee_id
+      </span>
+    </div>
+  );
+
   return (
     <section id="beranda" className="blueprint-grid relative" aria-labelledby="hero-heading">
+      <style>{`@keyframes term-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } } .term-cursor { display: inline-block; width: 9px; height: 1.05em; background: ${TERM.yellow}; vertical-align: text-bottom; animation: term-blink 1.1s steps(1) infinite; } @media (prefers-reduced-motion: reduce) { .term-cursor { animation: none; } }`}</style>
       <div className="wrap grid gap-10 py-16 md:grid-cols-12 md:items-center md:py-24">
         <div className="md:col-span-7">
           <p data-reveal="fade" data-intro className="flex items-center gap-2" style={{ color: 'var(--c-muted)', fontSize: '0.95rem' }}>
@@ -287,104 +271,118 @@ export function Hero() {
             >
               <div style={{ perspective: 1200 }}>
                 <div ref={innerRef} data-flip-inner style={{ transformStyle: 'preserve-3d', position: 'relative' }}>
-                  {/* FRONT — white card modelled on Rama's real AGIT lanyard card */}
+                  {/* FRONT — dark terminal window, restrained: real CV data only */}
                   <div
                     data-card-front
                     style={{
-                      background: '#ffffff', borderRadius: 10, overflow: 'clip',
-                      boxShadow: '0 18px 40px rgb(0 0 0 / 0.45)', color: '#141414',
+                      background: TERM.bg, border: `1px solid ${TERM.line}`, borderRadius: 12,
+                      overflow: 'clip', boxShadow: '0 18px 40px rgb(0 0 0 / 0.45)', color: TERM.fg,
                       backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden',
+                      fontFamily: MONO,
                     }}
                   >
-                    {/* Wordmark: "ag" maroon + "it" orange, serif — style homage, not the official logo */}
-                    <div style={{ padding: '22px 16px 0', textAlign: 'center' }}>
-                      <p
-                        aria-label="AGIT"
-                        style={{ fontFamily: "Georgia, 'Times New Roman', serif", fontWeight: 700, fontSize: '2.9rem', lineHeight: 1, letterSpacing: '-0.02em' }}
-                      >
-                        <span style={{ color: '#7A1E2B' }}>ag</span>
-                        <span style={{ color: '#E8721C' }}>it</span>
+                    {titleBar}
+                    <div style={{ padding: '16px 16px 14px' }}>
+                      {/* whoami */}
+                      <p style={{ fontSize: '0.95rem', lineHeight: 1.5 }}>
+                        <span style={{ color: TERM.green }}>→</span>
+                        <span style={{ color: TERM.muted }}> ~ </span>
+                        <span>whoami</span>
                       </p>
-                      <p style={{ color: '#1D4E9E', fontSize: '0.78rem', fontWeight: 600, letterSpacing: '0.06em', marginTop: 2 }}>
-                        member of <span style={{ letterSpacing: '0.16em' }}>ASTRA</span>
+                      <p style={{ fontSize: '1.05rem', fontWeight: 600, color: TERM.green, lineHeight: 1.5, marginTop: 2 }}>
+                        rama-aufadha-risqullah <span className="term-cursor" aria-hidden="true" />
                       </p>
-                    </div>
-                    {/* Middle zone: network nodes behind, portrait on the right, orange name block bottom-left */}
-                    <div style={{ position: 'relative', height: 280, marginTop: 12 }}>
-                      <AgitNodes />
-                      <Image
-                        src={site.photo}
-                        alt={`Foto ${site.name}`}
-                        width={150}
-                        height={150}
-                        priority
-                        data-critical
-                        draggable={false}
-                        style={{ position: 'absolute', right: 0, top: 0, width: 140, height: 280, objectFit: 'cover', objectPosition: '50% 0%' }}
-                      />
-                      <div
-                        style={{
-                          position: 'absolute', left: 0, bottom: 0, width: '56%',
-                          background: '#E8721C', padding: '10px 12px 8px',
-                        }}
-                      >
-                        <p style={{ color: '#ffffff', fontWeight: 700, fontSize: '1.05rem', lineHeight: 1.3, letterSpacing: '0.04em' }}>
-                          RAMA
-                          <br />
-                          AUFADHA
-                          <br />
-                          RISQULLAH
+                      <div aria-hidden="true" style={{ borderTop: `1px dashed ${TERM.line}`, margin: '14px 0' }} />
+                      {/* Portrait + role */}
+                      <div style={{ display: 'flex', gap: 14, alignItems: 'flex-start' }}>
+                        <div style={{ position: 'relative', flexShrink: 0 }}>
+                          <Image
+                            src={site.photo}
+                            alt={`Foto ${site.name}`}
+                            width={150}
+                            height={150}
+                            priority
+                            data-critical
+                            draggable={false}
+                            style={{ width: 104, height: 132, objectFit: 'cover', objectPosition: '50% 0%', display: 'block', borderRadius: 2, border: `1px solid ${TERM.line}` }}
+                          />
+                          {bracket({ top: -5, left: -5, borderTopWidth: 2, borderLeftWidth: 2 })}
+                          {bracket({ top: -5, right: -5, borderTopWidth: 2, borderRightWidth: 2 })}
+                          {bracket({ bottom: -5, left: -5, borderBottomWidth: 2, borderLeftWidth: 2 })}
+                          {bracket({ bottom: -5, right: -5, borderBottomWidth: 2, borderRightWidth: 2 })}
+                        </div>
+                        <div style={{ minWidth: 0, paddingTop: 2 }}>
+                          <p style={{ fontSize: '0.78rem', color: TERM.muted }}>// role</p>
+                          <p style={{ fontSize: '1.22rem', fontWeight: 700, color: TERM.yellow, lineHeight: 1.3, marginTop: 4 }}>
+                            Fullstack
+                            <br />
+                            Engineer
+                          </p>
+                          <p style={{ fontSize: '0.85rem', marginTop: 10 }}>
+                            <span style={{ color: TERM.yellow }}>[ ]</span>{' '}
+                            <span style={{ fontWeight: 700 }}>AGIT</span>{' '}
+                            <span style={{ color: TERM.muted }}>· since 2026</span>
+                          </p>
+                        </div>
+                      </div>
+                      {/* Two quiet fact lines — real CV data only */}
+                      <div style={{ marginTop: 16, fontSize: '0.82rem', lineHeight: 1.9 }}>
+                        <p>
+                          <span style={{ color: TERM.muted }}>location&nbsp;&nbsp;</span>
+                          {site.location}
                         </p>
-                        <div aria-hidden="true" style={{ height: 4, background: '#7A1E2B', marginTop: 8, marginLeft: -12, marginRight: -12, marginBottom: -8 }} />
+                        <p>
+                          <span style={{ color: TERM.muted }}>stack&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>
+                          {t(hero.facts[1].value, lang)}
+                        </p>
                       </div>
                     </div>
-                    {/* Bottom strip: maroon / orange, as on the real card */}
-                    <div aria-hidden="true" style={{ display: 'flex', height: 6 }}>
-                      <div style={{ flex: 2, background: '#7A1E2B' }} />
-                      <div style={{ flex: 1, background: '#E8721C' }} />
+                    {/* Footer: AGIT branding, nothing else */}
+                    <div
+                      style={{
+                        borderTop: `1px solid ${TERM.line}`, padding: '10px 16px',
+                        display: 'flex', alignItems: 'baseline', gap: 8,
+                      }}
+                    >
+                      <span style={{ fontWeight: 800, fontSize: '1.05rem', letterSpacing: '0.08em' }}>AGIT</span>
+                      <span style={{ fontSize: '0.72rem', color: TERM.muted, letterSpacing: '0.14em' }}>EMPLOYEE ID</span>
                     </div>
                   </div>
-                  {/* BACK — contact face, shown when the card is flipped (CV content only) */}
+                  {/* BACK — contact face, dark terminal, CV content only */}
                   <div
                     data-card-back
                     style={{
-                      position: 'absolute', inset: 0, background: '#ffffff', borderRadius: 10,
-                      overflow: 'clip', boxShadow: '0 18px 40px rgb(0 0 0 / 0.45)', color: '#141414',
-                      backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden',
-                      transform: 'rotateY(180deg)', display: 'flex', flexDirection: 'column',
+                      position: 'absolute', inset: 0, background: TERM.bg, border: `1px solid ${TERM.line}`,
+                      borderRadius: 12, overflow: 'clip', boxShadow: '0 18px 40px rgb(0 0 0 / 0.45)',
+                      color: TERM.fg, backfaceVisibility: 'hidden', WebkitBackfaceVisibility: 'hidden',
+                      transform: 'rotateY(180deg)', display: 'flex', flexDirection: 'column', fontFamily: MONO,
                     }}
                   >
-                    <div style={{ padding: '30px 20px 0', textAlign: 'center' }}>
-                      <p
-                        aria-label="AGIT"
-                        style={{ fontFamily: "Georgia, 'Times New Roman', serif", fontWeight: 700, fontSize: '1.7rem', lineHeight: 1, letterSpacing: '-0.02em', margin: 0 }}
-                      >
-                        <span style={{ color: '#7A1E2B' }}>ag</span>
-                        <span style={{ color: '#E8721C' }}>it</span>
-                      </p>
-                      <p style={{ fontWeight: 700, fontSize: '1.05rem', marginTop: 12 }}>{site.name}</p>
-                      <p style={{ color: '#555555', fontSize: '0.9rem', marginTop: 2 }}>{t(hero.idCard.role, lang)}</p>
-                    </div>
-                    <div style={{ padding: '16px 20px 0', display: 'flex', flexDirection: 'column', gap: 10, fontSize: '0.9rem' }}>
-                      <div>
-                        <p style={{ fontSize: '0.68rem', letterSpacing: '0.12em', color: '#888888', fontWeight: 700 }}>EMAIL</p>
-                        <a href={`mailto:${site.email}`} style={{ color: '#1D4E9E', fontWeight: 600, wordBreak: 'break-all' }}>{site.email}</a>
-                      </div>
-                      <div>
-                        <p style={{ fontSize: '0.68rem', letterSpacing: '0.12em', color: '#888888', fontWeight: 700 }}>TELEPON</p>
-                        <a href={site.phoneHref} style={{ color: '#1D4E9E', fontWeight: 600 }}>{site.phone}</a>
-                      </div>
-                      <div>
-                        <p style={{ fontSize: '0.68rem', letterSpacing: '0.12em', color: '#888888', fontWeight: 700 }}>LINKEDIN</p>
-                        <a href={site.linkedin} target="_blank" rel="noreferrer" style={{ color: '#1D4E9E', fontWeight: 600, wordBreak: 'break-all' }}>{site.linkedinLabel}</a>
+                    {titleBar}
+                    <div style={{ padding: '18px 16px 0' }}>
+                      <p style={{ fontWeight: 700, fontSize: '1.05rem' }}>{site.name}</p>
+                      <p style={{ color: TERM.muted, fontSize: '0.88rem', marginTop: 2 }}>{t(hero.idCard.role, lang)}</p>
+                      <div aria-hidden="true" style={{ borderTop: `1px dashed ${TERM.line}`, margin: '14px 0' }} />
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: '0.85rem' }}>
+                        <div>
+                          <p style={{ fontSize: '0.68rem', letterSpacing: '0.12em', color: TERM.muted, fontWeight: 700 }}>EMAIL</p>
+                          <a href={`mailto:${site.email}`} style={{ color: TERM.green, fontWeight: 600, wordBreak: 'break-all' }}>{site.email}</a>
+                        </div>
+                        <div>
+                          <p style={{ fontSize: '0.68rem', letterSpacing: '0.12em', color: TERM.muted, fontWeight: 700 }}>TELEPON</p>
+                          <a href={site.phoneHref} style={{ color: TERM.green, fontWeight: 600 }}>{site.phone}</a>
+                        </div>
+                        <div>
+                          <p style={{ fontSize: '0.68rem', letterSpacing: '0.12em', color: TERM.muted, fontWeight: 700 }}>LINKEDIN</p>
+                          <a href={site.linkedin} target="_blank" rel="noreferrer" style={{ color: TERM.green, fontWeight: 600, wordBreak: 'break-all' }}>{site.linkedinLabel}</a>
+                        </div>
                       </div>
                     </div>
-                    <p style={{ marginTop: 'auto', padding: '0 20px 14px', textAlign: 'center', color: '#555555', fontSize: '0.85rem' }}>
+                    <p style={{ marginTop: 'auto', padding: '0 16px 12px', textAlign: 'center', color: TERM.muted, fontSize: '0.82rem' }}>
                       {t(hero.idCard.footer, lang)}
                     </p>
-                    <div aria-hidden="true" style={{ display: 'flex', height: 6 }}>
-                      <div style={{ flex: 2, background: '#7A1E2B' }} />
-                      <div style={{ flex: 1, background: '#E8721C' }} />
+                    <div style={{ borderTop: `1px solid ${TERM.line}`, padding: '10px 16px' }}>
+                      <span style={{ fontWeight: 800, fontSize: '1.05rem', letterSpacing: '0.08em' }}>AGIT</span>
                     </div>
                   </div>
                 </div>
