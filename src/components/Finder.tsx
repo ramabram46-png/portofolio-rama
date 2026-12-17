@@ -1,10 +1,11 @@
 'use client';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { createPortal } from 'react-dom';
+import { usePathname, useRouter } from 'next/navigation';
 import { projects, t, ui, type Project } from '@/data/site';
 import { useLang } from './LangContext';
 import { ProceduralCover } from './ProceduralCover';
-import { cleanup, leave } from '@/engine';
+import { cleanup, leave, startScroll, stopScroll } from '@/engine';
 
 type Filter = 'recents' | 'all' | 'live';
 
@@ -18,6 +19,7 @@ const tagColor = (tag: string) => {
 export function Finder() {
   const { lang } = useLang();
   const router = useRouter();
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
@@ -26,6 +28,8 @@ export function Finder() {
   const [view, setView] = useState<'grid' | 'list'>('grid');
   const [pos, setPos] = useState({ x: 0, y: 0 });
   const [size, setSize] = useState({ w: 1020, h: 600 });
+  const [maximized, setMaximized] = useState(false);
+  const [minimized, setMinimized] = useState(false);
   const dragRef = useRef<{ startX: number; startY: number; ox: number; oy: number } | null>(null);
   const resizeRef = useRef<{ startX: number; startY: number; w: number; h: number } | null>(null);
   const winRef = useRef<HTMLDivElement>(null);
@@ -43,8 +47,32 @@ export function Finder() {
     return list;
   }, [filter, tag, query, lang]);
 
+  // "Semua Proyek" means all projects: picking it must clear a leftover tag
+  // filter, otherwise the grid stays filtered while the filter says "all".
+  const applyFilter = (f: Filter) => {
+    setFilter(f);
+    if (f === 'all') setTag(null);
+  };
+
+  // Closing the window also clears the minimized/maximized state, so the
+  // next open always starts as a normal window.
+  const closeFinder = () => {
+    setOpen(false);
+    setMinimized(false);
+    setMaximized(false);
+  };
+
+  // A navigation must close the window. The App Router keeps the home page —
+  // and its React state — in the client cache, so a Finder left open when a
+  // case study is opened is still open when the user comes back, covering
+  // the page and blocking the launcher button underneath it.
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+
   const openCase = useCallback(
     async (slug: string) => {
+      setOpen(false);
       await leave();
       cleanup();
       router.push(`/work/${slug}`);
@@ -55,13 +83,31 @@ export function Finder() {
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key === 'Escape') closeFinder();
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, [open ]);
 
+  // Keep the detail panel honest: when a filter/search/tag removes the
+  // selected project from the grid, the panel must not keep showing a
+  // project that is no longer listed.
+  useEffect(() => {
+    if (!filtered.some((p) => p.slug === selected.slug)) {
+      setSelected(filtered[0] ?? projects[0]);
+    }
+  }, [filtered, selected.slug]);
+
+  // Lock the page scroll behind the window: without this, wheel/touch over
+  // the title bar or sidebar scrolled the home page underneath the Finder.
+  useEffect(() => {
+    if (!open) return;
+    stopScroll();
+    return () => startScroll();
+  }, [open]);
+
   const onDragStart = (e: React.PointerEvent) => {
+    if (maximized) return;
     if (window.innerWidth < 768) return;
     if ((e.target as HTMLElement).closest('input, button, select, textarea, a')) return;
     dragRef.current = { startX: e.clientX, startY: e.clientY, ox: pos.x, oy: pos.y };
@@ -104,33 +150,41 @@ export function Finder() {
         </a>
       </div>
 
-      {open && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={t(ui.finder.title, lang)}
-          className="finder-overlay"
-          style={{ position: 'fixed', inset: 0, zIndex: 60, display: 'grid', placeItems: 'center', background: 'rgb(10 25 48 / 0.6)' }}
-          onClick={() => setOpen(false)}
-        >
+      {/* The overlay is portaled to <body>: inside <main> (position:relative,
+          z-index:1) its z-60 is trapped below the sticky header (z-50), so a
+          maximized window's title bar sat under the header and its buttons
+          could not be clicked. In the root stacking context z-60 wins. The
+          portal only renders when the Finder is open, i.e. client-side only. */}
+      {open &&
+        !minimized &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={t(ui.finder.title, lang)}
+            className="finder-overlay"
+            style={{ position: 'fixed', inset: 0, zIndex: 60, display: 'grid', placeItems: 'center', background: 'rgb(10 25 48 / 0.6)' }}
+            onClick={closeFinder}
+          >
           <div
             ref={winRef}
             role="document"
             className="finder-window"
             onClick={(e) => e.stopPropagation()}
             style={{
-              width: 'min(1020px, calc(100vw - 24px))',
-              height: 'min(600px, calc(100dvh - 24px))',
-              maxWidth: size.w,
-              maxHeight: size.h,
+              width: maximized ? '100vw' : 'min(1020px, calc(100vw - 24px))',
+              height: maximized ? '100dvh' : 'min(600px, calc(100dvh - 24px))',
+              maxWidth: maximized ? 'none' : size.w,
+              maxHeight: maximized ? 'none' : size.h,
+              position: 'relative',
               background: 'rgb(13 34 66 / 0.92)',
               backdropFilter: 'blur(12px)',
               border: '1px solid var(--c-line)',
-              borderRadius: 14,
+              borderRadius: maximized ? 0 : 14,
               display: 'flex',
               flexDirection: 'column',
               overflow: 'hidden',
-              translate: `${pos.x}px ${pos.y}px`,
+              translate: maximized ? 'none' : `${pos.x}px ${pos.y}px`,
               animation: 'finder-in 0.35s cubic-bezier(.22,1,.36,1)',
               boxShadow: '0 24px 64px rgb(0 0 0 / 0.5)',
             }}
@@ -141,17 +195,38 @@ export function Finder() {
               onPointerMove={onDragMove}
               onPointerUp={() => { dragRef.current = null; }}
             >
-              <div style={{ display: 'flex', gap: 8 }} aria-hidden="true">
+              {/* Traffic lights: all three are real buttons with a 24px hit
+                  area (the 14px dot alone is below the mobile tap-target
+                  minimum). Yellow minimizes to a restore pill; green toggles
+                  full-screen. */}
+              <div style={{ display: 'flex', gap: 2 }}>
                 <button
                   type="button"
-                  onClick={() => setOpen(false)}
+                  onClick={closeFinder}
                   aria-label={t(ui.finder.close, lang)}
-                  style={{ width: 14, height: 14, borderRadius: '50%', background: '#FF5F57', minHeight: 14 }}
-                />
-                <span style={{ width: 14, height: 14, borderRadius: '50%', background: '#FEBC2E' }} />
-                <span style={{ width: 14, height: 14, borderRadius: '50%', background: '#28C840' }} />
+                  style={{ width: 24, height: 24, minWidth: 24, minHeight: 24, padding: 0, border: 'none', background: 'transparent', cursor: 'pointer', display: 'grid', placeItems: 'center' }}
+                >
+                  <span aria-hidden="true" style={{ width: 14, height: 14, borderRadius: '50%', background: '#FF5F57' }} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMinimized(true)}
+                  aria-label={lang === 'id' ? 'Perkecil jendela' : 'Minimize window'}
+                  style={{ width: 24, height: 24, minWidth: 24, minHeight: 24, padding: 0, border: 'none', background: 'transparent', cursor: 'pointer', display: 'grid', placeItems: 'center' }}
+                >
+                  <span aria-hidden="true" style={{ width: 14, height: 14, borderRadius: '50%', background: '#FEBC2E' }} />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMaximized((m) => !m)}
+                  aria-label={maximized ? (lang === 'id' ? 'Kembalikan ukuran jendela' : 'Restore window size') : (lang === 'id' ? 'Perbesar jendela' : 'Maximize window')}
+                  aria-pressed={maximized}
+                  style={{ width: 24, height: 24, minWidth: 24, minHeight: 24, padding: 0, border: 'none', background: 'transparent', cursor: 'pointer', display: 'grid', placeItems: 'center' }}
+                >
+                  <span aria-hidden="true" style={{ width: 14, height: 14, borderRadius: '50%', background: '#28C840' }} />
+                </button>
               </div>
-              <span className="font-mono" style={{ fontSize: '0.85rem', fontWeight: 500 }}>{t(ui.finder.title, lang)}</span>
+              <span className="font-mono hidden min-[480px]:inline" style={{ fontSize: '0.85rem', fontWeight: 500 }}>{t(ui.finder.title, lang)}</span>
               <label className="sr-only" htmlFor="finder-search">{t(ui.finder.search, lang)}</label>
               <input
                 id="finder-search"
@@ -164,6 +239,37 @@ export function Finder() {
                 {view === 'grid' ? '☰' : '▦'}
               </button>
             </div>
+            {/* Mobile filter bar: the sidebar (Favorites/Tags) is hidden below
+                sm, so without this row phones have no way to filter at all. */}
+            <div
+              className="sm:hidden"
+              style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', padding: '0.6rem 1rem', borderBottom: '1px solid var(--c-line)', overflowX: 'auto' }}
+            >
+              {(['recents', 'all', 'live'] as Filter[]).map((f) => (
+                <button
+                  key={f}
+                  type="button"
+                  onClick={() => applyFilter(f)}
+                  aria-pressed={filter === f}
+                  style={{ whiteSpace: 'nowrap', padding: '0.4rem 0.8rem', borderRadius: 999, minHeight: 36, fontSize: '0.85rem', background: filter === f ? 'rgb(255 214 10 / 0.15)' : 'transparent', color: filter === f ? 'var(--c-accent)' : 'var(--c-fg)', border: '1px solid var(--c-line)' }}
+                >
+                  {f === 'recents' ? t(ui.finder.recents, lang) : f === 'all' ? t(ui.finder.all, lang) : t(ui.finder.live, lang)}
+                </button>
+              ))}
+              <label className="sr-only" htmlFor="finder-tag-mobile">{t(ui.finder.tags, lang)}</label>
+              <select
+                id="finder-tag-mobile"
+                value={tag ?? ''}
+                onChange={(e) => setTag(e.target.value || null)}
+                aria-label={t(ui.finder.tags, lang)}
+                style={{ flexShrink: 0, minHeight: 36, background: 'var(--c-bg)', border: '1px solid var(--c-line)', borderRadius: 999, padding: '0.4rem 0.6rem', color: 'var(--c-fg)', fontSize: '0.85rem' }}
+              >
+                <option value="">{lang === 'id' ? 'Semua tag' : 'All tags'}</option>
+                {allTags.map((tagName) => (
+                  <option key={tagName} value={tagName}>{tagName}</option>
+                ))}
+              </select>
+            </div>
             <div style={{ display: 'flex', flex: 1, minHeight: 0 }}>
               <aside style={{ width: 190, flexShrink: 0, borderRight: '1px solid var(--c-line)', padding: '1rem', overflowY: 'auto' }} className="hidden sm:block">
                 <p className="mono-label">{t(ui.finder.favorites, lang)}</p>
@@ -172,7 +278,7 @@ export function Finder() {
                     <button
                       key={f}
                       type="button"
-                      onClick={() => setFilter(f)}
+                      onClick={() => applyFilter(f)}
                       aria-pressed={filter === f}
                       style={{ textAlign: 'left', padding: '0.5rem 0.6rem', borderRadius: 8, minHeight: 36, background: filter === f ? 'rgb(255 214 10 / 0.15)' : 'transparent', color: filter === f ? 'var(--c-accent)' : 'var(--c-fg)', fontSize: '0.9rem' }}
                     >
@@ -232,37 +338,87 @@ export function Finder() {
                 <p style={{ color: 'var(--c-muted)', fontSize: '0.85rem', marginTop: '1rem' }}>
                   {filtered.length} {t(ui.finder.items, lang)} · {t(ui.finder.hint, lang)}
                 </p>
-              </div>
-              <aside style={{ width: 260, flexShrink: 0, borderLeft: '1px solid var(--c-line)', padding: '1rem', overflowY: 'auto' }} className="hidden md:block">
-                <ProceduralCover project={selected} lang={lang} />
-                <h3 style={{ fontWeight: 700, fontSize: '1.1rem', marginTop: '1rem', lineHeight: 1.3 }}>{t(selected.title, lang)}</h3>
-                <p style={{ color: 'var(--c-muted)', fontSize: '0.9rem', marginTop: '0.25rem' }}>
-                  {t(selected.role, lang)} · {selected.yearLabel}
-                </p>
-                <p style={{ marginTop: '0.75rem', fontSize: '0.95rem', lineHeight: 1.55 }}>{t(selected.summary, lang)}</p>
-                <p className="mono-label" style={{ marginTop: '1rem' }}>{t(ui.finder.stack, lang)}</p>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', marginTop: '0.5rem' }}>
-                  {selected.stack.map((s) => (
-                    <span key={s} className="chip">{s}</span>
-                  ))}
+                {/* Mobile detail: the desktop detail panel is hidden below md,
+                    and touch has no double-click — without this block, phones
+                    cannot see a project or open any case study from the Finder. */}
+                <div className="md:hidden" style={{ marginTop: '1.25rem', borderTop: '1px solid var(--c-line)', paddingTop: '1.25rem' }}>
+                  <ProceduralCover project={selected} lang={lang} />
+                  <h3 style={{ fontWeight: 700, fontSize: '1.1rem', marginTop: '1rem', lineHeight: 1.3 }}>{t(selected.title, lang)}</h3>
+                  <p style={{ color: 'var(--c-muted)', fontSize: '0.9rem', marginTop: '0.25rem' }}>
+                    {t(selected.role, lang)} · {selected.yearLabel}
+                  </p>
+                  <p style={{ marginTop: '0.75rem', fontSize: '0.95rem', lineHeight: 1.55 }}>{t(selected.summary, lang)}</p>
+                  <p className="mono-label" style={{ marginTop: '1rem' }}>{t(ui.finder.stack, lang)}</p>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', marginTop: '0.5rem' }}>
+                    {selected.stack.map((s) => (
+                      <span key={s} className="chip">{s}</span>
+                    ))}
+                  </div>
+                  {/* Sticky CTA: stays pinned to the bottom of the scroll area
+                      on phones so it is reachable without scrolling past the
+                      whole detail card. */}
+                  <div style={{ position: 'sticky', bottom: 0, background: 'rgb(13 34 66 / 0.96)', padding: '0.75rem 0 0.25rem', marginTop: '1.25rem' }}>
+                    <button type="button" className="btn btn-primary" style={{ width: '100%' }} onClick={() => openCase(selected.slug)}>
+                      {t(ui.finder.openCase, lang)}
+                    </button>
+                  </div>
                 </div>
-                <button type="button" className="btn btn-primary" style={{ width: '100%', marginTop: '1.25rem' }} onClick={() => openCase(selected.slug)}>
-                  {t(ui.finder.openCase, lang)}
-                </button>
+              </div>
+              {/* Desktop detail panel: the "Buka studi kasus" button lives in a
+                  fixed footer so it is always visible — the audit found it cut
+                  off below the fold of the scrollable panel. */}
+              <aside style={{ width: 260, flexShrink: 0, borderLeft: '1px solid var(--c-line)', display: 'flex', flexDirection: 'column', minHeight: 0 }} className="hidden md:flex">
+                <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '1rem' }}>
+                  <ProceduralCover project={selected} lang={lang} />
+                  <h3 style={{ fontWeight: 700, fontSize: '1.1rem', marginTop: '1rem', lineHeight: 1.3 }}>{t(selected.title, lang)}</h3>
+                  <p style={{ color: 'var(--c-muted)', fontSize: '0.9rem', marginTop: '0.25rem' }}>
+                    {t(selected.role, lang)} · {selected.yearLabel}
+                  </p>
+                  <p style={{ marginTop: '0.75rem', fontSize: '0.95rem', lineHeight: 1.55 }}>{t(selected.summary, lang)}</p>
+                  <p className="mono-label" style={{ marginTop: '1rem' }}>{t(ui.finder.stack, lang)}</p>
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', marginTop: '0.5rem' }}>
+                    {selected.stack.map((s) => (
+                      <span key={s} className="chip">{s}</span>
+                    ))}
+                  </div>
+                </div>
+                <div style={{ flexShrink: 0, padding: '0.75rem 1rem 1rem', borderTop: '1px solid var(--c-line)', background: 'rgb(13 34 66 / 0.92)' }}>
+                  <button type="button" className="btn btn-primary" style={{ width: '100%' }} onClick={() => openCase(selected.slug)}>
+                    {t(ui.finder.openCase, lang)}
+                  </button>
+                </div>
               </aside>
             </div>
-            <div
-              aria-hidden="true"
-              style={{ position: 'absolute', right: 0, bottom: 0, width: 20, height: 20, cursor: 'nwse-resize', touchAction: 'none' }}
-              onPointerDown={(e) => { resizeRef.current = { startX: e.clientX, startY: e.clientY, w: size.w, h: size.h }; (e.target as HTMLElement).setPointerCapture(e.pointerId); }}
-              onPointerMove={onResizeMove}
-              onPointerUp={() => { resizeRef.current = null; }}
-            />
+            {!maximized && (
+              <div
+                aria-hidden="true"
+                className="hidden md:block"
+                style={{ position: 'absolute', right: 0, bottom: 0, width: 20, height: 20, cursor: 'nwse-resize', touchAction: 'none' }}
+                onPointerDown={(e) => { resizeRef.current = { startX: e.clientX, startY: e.clientY, w: size.w, h: size.h }; (e.target as HTMLElement).setPointerCapture(e.pointerId); }}
+                onPointerMove={onResizeMove}
+                onPointerUp={() => { resizeRef.current = null; }}
+              />
+            )}
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
+      {/* Minimized: the window is hidden and only this restore pill shows,
+          fixed above the dock so the Finder is never lost. */}
+      {open &&
+        minimized &&
+        createPortal(
+          <button
+            type="button"
+            onClick={() => setMinimized(false)}
+            style={{ position: 'fixed', left: 20, bottom: 96, zIndex: 60, display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.6rem 1rem', borderRadius: 999, background: 'rgb(13 34 66 / 0.95)', border: '1px solid var(--c-line)', color: 'var(--c-fg)', fontSize: '0.9rem', fontWeight: 600, boxShadow: '0 12px 32px rgb(0 0 0 / 0.4)', cursor: 'pointer' }}
+          >
+            <span aria-hidden="true">▤</span> {t(ui.finder.title, lang)}
+          </button>,
+          document.body,
+        )}
       <style>{`@keyframes finder-in { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
-      @media (max-width: 767px) { .finder-window { width: 100vw !important; height: 100dvh !important; max-width: none !important; max-height: none !important; border-radius: 0 !important; transform: none !important; } }`}</style>
+      @media (max-width: 767px) { .finder-window { width: 100vw !important; height: 100dvh !important; max-width: none !important; max-height: none !important; border-radius: 0 !important; transform: none !important; translate: none !important; } }`}</style>
     </section>
   );
 }

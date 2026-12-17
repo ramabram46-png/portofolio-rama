@@ -43,6 +43,17 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 * { margin: 0; }
+/* The skip link is the only native anchor jump left (every section link goes
+   through the JS handler, which measures the sticky header and passes the
+   offset to Lenis). Sections must NOT carry scroll-margin-top: Lenis already
+   subtracts it, so having both double-counted the offset and sections landed
+   ~84px too low. Only #main keeps a margin, for the native skip-link jump. */
+#main { scroll-margin-top: 84px; }
+/* The mobile header carries a second nav row (~110px tall), so the native
+   fallback margin has to grow there too. */
+@media (max-width: 767px) {
+  #main { scroll-margin-top: 124px; }
+}
 html {
   -webkit-text-size-adjust: none;
   text-size-adjust: none;

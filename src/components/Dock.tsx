@@ -1,5 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
+import { onScroll } from '@/engine';
 import { site, t, ui } from '@/data/site';
 import { useLang } from './LangContext';
 
@@ -13,24 +15,70 @@ const SECTIONS = [
 
 export function Dock() {
   const { lang } = useLang();
+  const pathname = usePathname();
+  const home = pathname === '/';
+  const href = (id: string) => (home ? `#${id}` : `/#${id}`);
   const [active, setActive] = useState('beranda');
   const [hovered, setHovered] = useState<string | null>(null);
 
   useEffect(() => {
-    const obs = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (e.isIntersecting) setActive(e.target.id);
+    // On case pages there are no home sections to observe: without this the
+    // dock keeps highlighting whichever section was active before the
+    // navigation (the audit caught it stuck on Perjalanan). Clear the dot.
+    if (!home) {
+      setActive('');
+      return;
+    }
+    // The observer band is only 5% of the viewport tall, so at a boundary two
+    // sections can intersect at once. Picking the last entry processed (the old
+    // code) made the dot jump to the wrong section; pick the intersecting
+    // section whose centre is closest to the viewport middle instead. If no
+    // section straddles the middle (a short section, or a gap between two),
+    // fall back to the last section that starts above it — otherwise the dot
+    // goes dead on sections like Perjalanan.
+    const pickActive = () => {
+      const mid = innerHeight / 2;
+      let best: string | null = null;
+      let bestDist = Infinity;
+      let fallback: string | null = null;
+      let fallbackTop = -Infinity;
+      for (const s of SECTIONS) {
+        const el = document.getElementById(s.id);
+        if (!el) continue;
+        const r = el.getBoundingClientRect();
+        if (r.top <= mid && r.bottom >= mid) {
+          const d = Math.abs(r.top + r.height / 2 - mid);
+          if (d < bestDist) {
+            bestDist = d;
+            best = s.id;
+          }
+        } else if (r.top <= mid && r.top > fallbackTop) {
+          fallbackTop = r.top;
+          fallback = s.id;
         }
-      },
+      }
+      const next = best ?? fallback;
+      if (next) setActive(next);
+    };
+    const obs = new IntersectionObserver(
+      () => pickActive(),
       { rootMargin: '-40% 0px -55% 0px' },
     );
     SECTIONS.forEach((s) => {
       const el = document.getElementById(s.id);
       if (el) obs.observe(el);
     });
-    return () => obs.disconnect();
-  }, []);
+    pickActive();
+    // The observer only fires on intersection CHANGES, so after a smooth
+    // scroll it can leave the dot on the section the page passed through
+    // rather than the one it settled on. Re-pick on every scroll tick too —
+    // setActive with the same value is a no-op, so this is cheap.
+    const offScroll = onScroll(() => pickActive());
+    return () => {
+      obs.disconnect();
+      offScroll();
+    };
+  }, [pathname]);
 
   return (
     <nav
@@ -57,7 +105,7 @@ export function Dock() {
         {SECTIONS.map((s) => (
           <a
             key={s.id}
-            href={`#${s.id}`}
+            href={href(s.id)}
             data-no-transition
             aria-label={t(s.label, lang)}
             aria-current={active === s.id ? 'true' : undefined}

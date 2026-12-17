@@ -12,11 +12,11 @@ export function setupMotion() {
       .timeline()
       .to(root.querySelectorAll('[data-loader-out]'), {
         yPercent: -110,
-        duration: 0.6,
+        duration: 0.45,
         ease: ease.inOut,
         stagger: 0.05,
       })
-      .to(root, { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.9, ease: ease.inOut }, '-=0.25'),
+      .to(root, { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.6, ease: ease.inOut }, '-=0.25'),
   );
 
   // Scroll driver: one progress value feeds every dimension line on the page.

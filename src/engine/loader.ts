@@ -10,8 +10,11 @@ export const setLoaderExit = (fn: (root: HTMLElement) => gsap.core.Timeline) => 
   exit = fn;
 };
 
-const MIN = 1.1;
-const MAX = 2.6;
+const MIN = 0.6;
+const MAX = 1.2;
+// Hard cap: the loader can never stall past this, even if an asset or the
+// ticker misbehaves (the audit measured ~8–10s on full load; target <2s).
+const HARD_CAP = 3;
 
 function criticalAssets(): Promise<unknown>[] {
   const imgs = [
@@ -52,8 +55,9 @@ export async function runLoader(): Promise<void> {
       const elapsed = (performance.now() - start) / 1000;
       const timeCap = Math.min(100, (elapsed / MIN) * 100);
       const goal = elapsed > MAX ? 100 : Math.min(target.v, timeCap);
-      shown.v += (goal - shown.v) * 0.12;
-      if (goal === 100 && shown.v > 99.5) shown.v = 100;
+      shown.v += (goal - shown.v) * 0.3;
+      if (goal === 100 && shown.v > 97) shown.v = 100;
+      if (elapsed > HARD_CAP) shown.v = 100;
       if (count) count.textContent = format(shown.v);
       if (bar) bar.style.transform = `scaleX(${shown.v / 100})`;
       if (shown.v === 100) {
@@ -72,11 +76,11 @@ export async function runLoader(): Promise<void> {
     .timeline()
     .to(root.querySelectorAll('[data-loader-out]'), {
       yPercent: -110,
-      duration: 0.7,
+      duration: 0.45,
       ease: ease.inOut,
       stagger: 0.05,
     })
-    .to(root, { clipPath: 'inset(0% 0% 100% 0%)', duration: 1, ease: ease.inOut }, '-=0.35');
+    .to(root, { clipPath: 'inset(0% 0% 100% 0%)', duration: 0.6, ease: ease.inOut }, '-=0.25');
   finish(root);
 }
 

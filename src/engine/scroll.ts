@@ -16,7 +16,14 @@ export function initScroll() {
     if (!lenis) addEventListener('scroll', nativeTick, { passive: true });
     return;
   }
-  lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 1, touchMultiplier: 1.2, anchors: true });
+  // Header is sticky (64px + 2px progress line, taller on mobile where a
+  // second nav row appears): anchor jumps must stop below it, otherwise
+  // section headings land hidden underneath. The offset is measured from the
+  // real header height at click time (see onAnchorClick) instead of a fixed
+  // number, so it stays right on every viewport. Lenis's own anchor handling
+  // is off: it only supports a fixed offset.
+  lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 1, touchMultiplier: 1.2, anchors: false });
+  addEventListener('click', onAnchorClick);
   lenis.on('scroll', (l: Lenis) => {
     state.y = l.scroll;
     state.velocity = l.velocity;
@@ -49,8 +56,37 @@ export function resetScroll() {
   state.y = 0;
   state.velocity = 0;
 }
-export function scrollToTarget(target: string | HTMLElement | number) {
-  if (lenis) lenis.scrollTo(target, { duration: 1.4, easing: (t) => 1 - Math.pow(1 - t, 4) });
+export function scrollToTarget(target: string | HTMLElement | number, offset = -80) {
+  if (lenis) lenis.scrollTo(target, { duration: 1.4, offset, easing: (t) => 1 - Math.pow(1 - t, 4) });
   else if (typeof target === 'number') scrollTo({ top: target });
-  else (typeof target === 'string' ? document.querySelector(target) : target)?.scrollIntoView();
+  else {
+    const el = typeof target === 'string' ? document.querySelector(target) : target;
+    if (!el) return;
+    // No Lenis (reduced motion): apply the same header offset manually.
+    // Do NOT use scrollIntoView() — sections no longer carry
+    // scroll-margin-top because Lenis already subtracts it, and having both
+    // double-counted the offset (sections landed ~84px too low).
+    scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + offset });
+  }
+}
+
+// Same-page anchor clicks ("#perjalanan" etc.): smooth-scroll to the target
+// stopping below the sticky header. The header is 66px on desktop but ~110px
+// on mobile (second nav row), so the offset is measured live instead of fixed.
+// Skips links another handler already claimed (e.g. the Finder's open button),
+// the skip-link (native behaviour moves focus), and hashes with no target
+// on this page (e.g. header links on case pages are "/#..." instead).
+function onAnchorClick(e: MouseEvent) {
+  if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  const a = (e.target as Element).closest('a[href^="#"]') as HTMLAnchorElement | null;
+  if (!a || a.classList.contains('skip-link')) return;
+  const hash = a.getAttribute('href');
+  if (!hash || hash.length < 2) return;
+  const el = document.querySelector(hash);
+  if (!el) return;
+  e.preventDefault();
+  const header = document.querySelector('header');
+  const offset = -(header ? header.getBoundingClientRect().height + 14 : 80);
+  scrollToTarget(el as HTMLElement, offset);
+  history.replaceState(null, '', hash);
 }

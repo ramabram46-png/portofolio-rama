@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useRef } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
-import { boot, cleanup, enter, leave, onPage, type PageFn } from './index';
+import { boot, cleanup, enter, leave, onPage, scrollToTarget, type PageFn } from './index';
 
 export function Engine({ setup }: { setup?: () => void }) {
   const router = useRouter();
@@ -51,7 +51,22 @@ export function Engine({ setup }: { setup?: () => void }) {
     }
     const pop = mode.current === 'pop';
     mode.current = 'idle';
-    enter({ transition: !pop, scrollTop: !pop });
+    // `enter()` resets the scroll to the top, which throws away the hash:
+    // "Kembali ke proyek" (/#proyek) and any /#section link from a case page
+    // landed at the top of the home page instead of the section. After the
+    // transition, scroll to the hash target (with the sticky-header offset)
+    // when this was a forward navigation carrying one.
+    const hash = location.hash;
+    enter({ transition: !pop, scrollTop: !pop }).then(() => {
+      if (!pop && hash) {
+        const el = document.querySelector(hash);
+        if (el) {
+          const header = document.querySelector('header');
+          const offset = -(header ? header.getBoundingClientRect().height + 14 : 80);
+          scrollToTarget(el as HTMLElement, offset);
+        }
+      }
+    });
   }, [pathname]);
 
   return null;

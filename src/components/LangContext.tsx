@@ -25,6 +25,12 @@ export function LangProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  // Keep the document language in sync so screen readers pronounce the
+  // toggled language correctly (layout hardcodes lang="id").
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+
   const setLang = useCallback((l: Lang) => {
     setLangState(l);
     try {

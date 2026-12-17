@@ -138,7 +138,7 @@ Blueprint sheet: "SHEET NOT FOUND", dimension lines, mono "404 — halaman ini t
 
 ## Assumptions (must be listed in the final message)
 - Profile photo is 150x150 (2.7 KB) — low resolution for the ID card. Owner should supply a higher-res portrait; the card is designed to still look intentional at small size.
-- Site URL for canonical/OG/sitemap is a placeholder until the Vercel URL exists: use the deployed Vercel URL once known.
+- Site URL for canonical/OG/sitemap is the live Vercel URL: https://portofolio-rama-mocha.vercel.app/ (Rama imported it himself; the project got the "-mocha" suffix).
 - Project case-study copy is written from CV bullet points only; no invented metrics. "30.000 pengguna" (Shop and Drive) and "40%" (Appium regression reduction) are real CV facts.
 - No GitHub data is shown anywhere by design (owner rule), so the widget strip uses clock + memo + status only, no contributions heatmap.
 - Onboarding tour card (REA comp 9) is NOT built: first-visit persistence needs browser storage and the static Space version skipped it; keep it out of the Next.js build too (scope cut, noted here).

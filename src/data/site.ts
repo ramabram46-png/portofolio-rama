@@ -26,7 +26,7 @@ export const site = {
   displayName: 'Risqullah',
   firstName: 'Rama',
   role: 'Fullstack Engineer',
-  url: 'https://portofolio-rama.vercel.app', // provisional — update after Vercel deploy
+  url: 'https://portofolio-rama-mocha.vercel.app', // live Vercel URL (Rama imported it himself; project got the "-mocha" suffix)
   description:
     'Portfolio of Rama Aufadha Risqullah, Fullstack Engineer at Astra Graphia Information Technology. Enterprise apps, mobile, and automated testing.',
   email: 'aufadhar@gmail.com',
