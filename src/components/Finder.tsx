@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { projects, t, ui, type Project } from '@/data/site';
 import { useLang } from './LangContext';
 import { ProceduralCover } from './ProceduralCover';
+import { ProjectCards } from './ProjectCards';
 import { cleanup, leave, startScroll, stopScroll } from '@/engine';
 
 type Filter = 'recents' | 'all' | 'live';
@@ -132,50 +133,22 @@ export function Finder() {
     });
   };
 
-  return (
-    <section id="proyek" aria-labelledby="work-heading" className="wrap" style={{ paddingTop: '4vh', paddingBottom: '9vh' }}>
-      <p className="mono-label">{t(ui.sections.projects, lang)} · {projects.length}</p>
-      <h2 id="work-heading" data-reveal="up" className="section-title" style={{ fontSize: 'var(--t-xl)', marginTop: '1rem' }}>
-        {t(ui.sections.projects, lang)}
-      </h2>
-      <p data-reveal="up" style={{ color: 'var(--c-muted)', marginTop: '0.75rem' }}>
-        {t(ui.sections.projectsNote, lang)}
-      </p>
-      <div data-reveal="up" style={{ marginTop: '2rem', display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
-        <button type="button" className="btn btn-primary" onClick={() => setOpen(true)} aria-haspopup="dialog">
-          {t(ui.finder.title, lang)}
-        </button>
-        <a href="#proyek" data-no-transition className="btn btn-outline" onClick={(e) => { e.preventDefault(); setOpen(true); }}>
-          {t(ui.misc.viewAll, lang)}
-        </a>
-      </div>
-
-      {/* The overlay is portaled to <body>: inside <main> (position:relative,
-          z-index:1) its z-60 is trapped below the sticky header (z-50), so a
-          maximized window's title bar sat under the header and its buttons
-          could not be clicked. In the root stacking context z-60 wins. The
-          portal only renders when the Finder is open, i.e. client-side only. */}
-      {open &&
-        !minimized &&
-        createPortal(
+  // The Finder window renders twice from the same state: INLINE in the
+  // Work section (always visible — the section's content, not a hidden
+  // modal) and as the fullscreen MODAL opened by the buttons / green
+  // light. Inline mode has no drag/resize and its red/yellow lights
+  // are decorative chrome; green opens the fullscreen modal.
+  const renderFinderWindow = (mode: 'inline' | 'modal') => (
           <div
-            role="dialog"
-            aria-modal="true"
-            aria-label={t(ui.finder.title, lang)}
-            className="finder-overlay"
-            style={{ position: 'fixed', inset: 0, zIndex: 60, display: 'grid', placeItems: 'center', background: 'rgb(10 25 48 / 0.6)' }}
-            onClick={closeFinder}
-          >
-          <div
-            ref={winRef}
+            ref={mode === 'modal' ? winRef : undefined}
             role="document"
             className="finder-window"
             onClick={(e) => e.stopPropagation()}
             style={{
-              width: maximized ? '100vw' : 'min(1020px, calc(100vw - 24px))',
-              height: maximized ? '100dvh' : 'min(600px, calc(100dvh - 24px))',
-              maxWidth: maximized ? 'none' : size.w,
-              maxHeight: maximized ? 'none' : size.h,
+              width: mode === 'inline' ? '100%' : maximized ? '100vw' : 'min(1020px, calc(100vw - 24px))',
+              height: mode === 'inline' ? 'min(620px, 78dvh)' : maximized ? '100dvh' : 'min(600px, calc(100dvh - 24px))',
+              maxWidth: mode === 'inline' ? 'none' : maximized ? 'none' : size.w,
+              maxHeight: mode === 'inline' ? 'none' : maximized ? 'none' : size.h,
               position: 'relative',
               background: 'rgb(13 34 66 / 0.92)',
               backdropFilter: 'blur(12px)',
@@ -184,22 +157,24 @@ export function Finder() {
               display: 'flex',
               flexDirection: 'column',
               overflow: 'hidden',
-              translate: maximized ? 'none' : `${pos.x}px ${pos.y}px`,
-              animation: 'finder-in 0.35s cubic-bezier(.22,1,.36,1)',
+              translate: mode === 'inline' || maximized ? 'none' : `${pos.x}px ${pos.y}px`,
+              animation: mode === 'inline' ? 'none' : 'finder-in 0.35s cubic-bezier(.22,1,.36,1)',
               boxShadow: '0 24px 64px rgb(0 0 0 / 0.5)',
             }}
           >
             <div
-              style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '0.6rem 1rem', borderBottom: '1px solid var(--c-line)', cursor: 'grab', touchAction: 'none' }}
-              onPointerDown={onDragStart}
-              onPointerMove={onDragMove}
-              onPointerUp={() => { dragRef.current = null; }}
+              style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', padding: '0.6rem 1rem', borderBottom: '1px solid var(--c-line)', cursor: mode === 'inline' ? 'default' : 'grab', touchAction: 'none' }}
+              onPointerDown={mode === 'modal' ? onDragStart : undefined}
+              onPointerMove={mode === 'modal' ? onDragMove : undefined}
+              onPointerUp={mode === 'modal' ? () => { dragRef.current = null; } : undefined}
             >
-              {/* Traffic lights: all three are real buttons with a 24px hit
-                  area (the 14px dot alone is below the mobile tap-target
-                  minimum). Yellow minimizes to a restore pill; green toggles
-                  full-screen. */}
-              <div style={{ display: 'flex', gap: 2 }}>
+              {/* Traffic lights: in the modal all three are real buttons
+                  with a 24px hit area (the 14px dot alone is below the
+                  mobile tap-target minimum). Yellow minimizes to a restore
+                  pill; green toggles full-screen. Inline, red/yellow are
+                  decorative chrome and green opens the fullscreen modal. */}
+              {mode === 'modal' ? (
+                <div style={{ display: 'flex', gap: 2 }}>
                 <button
                   type="button"
                   onClick={closeFinder}
@@ -225,11 +200,29 @@ export function Finder() {
                 >
                   <span aria-hidden="true" style={{ width: 14, height: 14, borderRadius: '50%', background: '#28C840' }} />
                 </button>
-              </div>
+                </div>
+              ) : (
+              <div style={{ display: 'flex', gap: 2 }}>
+                      <span aria-hidden="true" style={{ width: 24, height: 24, minWidth: 24, minHeight: 24, display: 'grid', placeItems: 'center' }}>
+                        <span aria-hidden="true" style={{ width: 14, height: 14, borderRadius: '50%', background: '#FF5F57' }} />
+                      </span>
+                      <span aria-hidden="true" style={{ width: 24, height: 24, minWidth: 24, minHeight: 24, display: 'grid', placeItems: 'center' }}>
+                        <span aria-hidden="true" style={{ width: 14, height: 14, borderRadius: '50%', background: '#FEBC2E' }} />
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => { setMaximized(true); setOpen(true); }}
+                        aria-label={lang === 'id' ? 'Buka layar penuh' : 'Open fullscreen'}
+                        style={{ width: 24, height: 24, minWidth: 24, minHeight: 24, padding: 0, border: 'none', background: 'transparent', cursor: 'pointer', display: 'grid', placeItems: 'center' }}
+                      >
+                        <span aria-hidden="true" style={{ width: 14, height: 14, borderRadius: '50%', background: '#28C840' }} />
+                      </button>
+                    </div>
+              )}
               <span className="font-mono hidden min-[480px]:inline" style={{ fontSize: '0.85rem', fontWeight: 500 }}>{t(ui.finder.title, lang)}</span>
-              <label className="sr-only" htmlFor="finder-search">{t(ui.finder.search, lang)}</label>
+              <label className="sr-only" htmlFor={`finder-search-${mode}`}>{t(ui.finder.search, lang)}</label>
               <input
-                id="finder-search"
+                id={`finder-search-${mode}`}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={t(ui.finder.search, lang)}
@@ -256,9 +249,9 @@ export function Finder() {
                   {f === 'recents' ? t(ui.finder.recents, lang) : f === 'all' ? t(ui.finder.all, lang) : t(ui.finder.live, lang)}
                 </button>
               ))}
-              <label className="sr-only" htmlFor="finder-tag-mobile">{t(ui.finder.tags, lang)}</label>
+              <label className="sr-only" htmlFor={`finder-tag-mobile-${mode}`}>{t(ui.finder.tags, lang)}</label>
               <select
-                id="finder-tag-mobile"
+                id={`finder-tag-mobile-${mode}`}
                 value={tag ?? ''}
                 onChange={(e) => setTag(e.target.value || null)}
                 aria-label={t(ui.finder.tags, lang)}
@@ -367,7 +360,7 @@ export function Finder() {
               {/* Desktop detail panel: the "Buka studi kasus" button lives in a
                   fixed footer so it is always visible — the audit found it cut
                   off below the fold of the scrollable panel. */}
-              <aside style={{ width: 260, flexShrink: 0, borderLeft: '1px solid var(--c-line)', display: 'flex', flexDirection: 'column', minHeight: 0 }} className="hidden md:flex">
+              <aside style={{ width: 260, flexShrink: 0, borderLeft: '1px solid var(--c-line)', flexDirection: 'column', minHeight: 0 }} className="hidden md:flex">
                 <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', padding: '1rem' }}>
                   <ProceduralCover project={selected} lang={lang} />
                   <h3 style={{ fontWeight: 700, fontSize: '1.1rem', marginTop: '1rem', lineHeight: 1.3 }}>{t(selected.title, lang)}</h3>
@@ -389,7 +382,7 @@ export function Finder() {
                 </div>
               </aside>
             </div>
-            {!maximized && (
+            {mode === 'modal' && !maximized && (
               <div
                 aria-hidden="true"
                 className="hidden md:block"
@@ -400,6 +393,51 @@ export function Finder() {
               />
             )}
           </div>
+  );
+
+  return (
+    <section id="proyek" aria-labelledby="work-heading" className="wrap" style={{ paddingTop: '4vh', paddingBottom: '9vh' }}>
+      <p className="mono-label">{t(ui.sections.projects, lang)} · {projects.length}</p>
+      <h2 id="work-heading" data-reveal="up" className="section-title" style={{ fontSize: 'var(--t-xl)', marginTop: '1rem' }}>
+        {t(ui.sections.projects, lang)}
+      </h2>
+      <p data-reveal="up" style={{ color: 'var(--c-muted)', marginTop: '0.75rem' }}>
+        {t(ui.sections.projectsNote, lang)}
+      </p>
+      <div data-reveal="up" style={{ marginTop: '2rem', display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+        <button type="button" className="btn btn-primary" onClick={() => setOpen(true)} aria-haspopup="dialog">
+          {t(ui.finder.title, lang)}
+        </button>
+        <a href="#proyek" data-no-transition className="btn btn-outline" onClick={(e) => { e.preventDefault(); setOpen(true); }}>
+          {t(ui.misc.viewAll, lang)}
+        </a>
+      </div>
+
+      {/* Inline Finder: the MacBook window is the section's content, so
+          the Work section is never an empty heading + buttons. It shares
+          state (search / filter / tag / selection) with the modal. */}
+      <div data-reveal="up" style={{ marginTop: '2.5rem' }}>
+        {renderFinderWindow('inline')}
+      </div>
+      <ProjectCards />
+
+      {/* The overlay is portaled to <body>: inside <main> (position:relative,
+          z-index:1) its z-60 is trapped below the sticky header (z-50), so a
+          maximized window's title bar sat under the header and its buttons
+          could not be clicked. In the root stacking context z-60 wins. The
+          portal only renders when the Finder is open, i.e. client-side only. */}
+      {open &&
+        !minimized &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={t(ui.finder.title, lang)}
+            className="finder-overlay"
+            style={{ position: 'fixed', inset: 0, zIndex: 60, display: 'grid', placeItems: 'center', background: 'rgb(10 25 48 / 0.6)' }}
+            onClick={closeFinder}
+          >
+          {renderFinderWindow('modal')}
         </div>,
         document.body,
       )}
@@ -418,7 +456,7 @@ export function Finder() {
           document.body,
         )}
       <style>{`@keyframes finder-in { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
-      @media (max-width: 767px) { .finder-window { width: 100vw !important; height: 100dvh !important; max-width: none !important; max-height: none !important; border-radius: 0 !important; transform: none !important; translate: none !important; } }`}</style>
+      @media (max-width: 767px) { .finder-overlay .finder-window { width: 100vw !important; height: 100dvh !important; max-width: none !important; max-height: none !important; border-radius: 0 !important; transform: none !important; translate: none !important; } }`}</style>
     </section>
   );
 }

@@ -515,6 +515,7 @@ export const ui = {
   },
   misc: {
     nextProject: { id: 'Proyek berikutnya', en: 'Next project' },
+    selectedProjects: { id: 'Proyek pilihan', en: 'Selected projects' },
     backToWork: { id: 'Kembali ke proyek', en: 'Back to work' },
     viewAll: { id: 'Lihat semua proyek', en: 'See all projects' },
     sheet: { id: 'Lembar', en: 'Sheet' },
