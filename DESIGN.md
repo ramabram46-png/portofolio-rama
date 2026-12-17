@@ -1,0 +1,144 @@
+# DESIGN.md — Portofolio Rama (Next.js rebuild)
+
+## Phase 0: Brief
+
+- **Subject:** Rama Aufadha Risqullah, Fullstack Engineer at PT Astra Graphia Information Technology (AGIT) since Apr 2026. 5+ years engineering, enterprise banking + e-commerce.
+- **Audience:** recruiters and hiring managers (Jakarta enterprise IT), plus potential clients.
+- **Job of the site:** get noticed and get hired. Prove enterprise-scale delivery fast: 30,000 users, apps used by directors, automation that cut manual regression 40%.
+- **Assets provided:** CV (docx + PDF), one profile photo (150x150, low-res — see Assumptions).
+- **Language:** ID/EN toggle (default ID).
+- **Constraints (hard):** content only from the CV. Display name "Risqullah". NO salary, NO grade/Junior 2, NO GitHub link or section anywhere. NO Ciwillatos ERP project or link. No copy, photos, names or logos from ghufronainun.tech or alfin.codes — design patterns and components only.
+- **Stack:** Next.js 16 (App Router, TypeScript), Tailwind v4, GSAP + Lenis. No OGL/Three (concept does not need GL; the signature is drawn lines, not shaders).
+
+## Phase 1: Concept
+
+Three concepts from different territories:
+
+### A. Blueprint (material / place of work) — CHOSEN
+- **Idea:** The portfolio is an engineering blueprint being drafted live: grid paper, dimension lines, spec plates, sheet numbers.
+- **Layout rule:** every section is a sheet on grid paper; a signal-yellow dimension line draws itself down the page as you scroll, measuring each chapter.
+- **Motion verb:** "draft" — lines draw, plates settle, measurements tick in.
+- **Type voice:** Plus Jakarta Sans display + JetBrains Mono for dimensions, labels and coordinates (blueprint annotations).
+- **Palette source:** blueprint paper (deep navy), ink, signal yellow (the highlighter on a drawing).
+- **Signature moment:** the scroll-driven dimension line — a single yellow line with tick marks and mono labels (SHEET 01, 2026, 30.000 USERS) that fills as you scroll and connects hero → chapters → projects → contact. The ID card hangs from it like a spec plate.
+- **Screenshot frame:** hero — giant name over a faint blueprint grid, ID card hanging from a lanyard, yellow dimension line running down the right edge.
+- **Anchor:** Rama is an engineer whose work is literally drawings turned into running systems; the blueprint navy + signal yellow identity was already approved by him for this portfolio.
+- **Scores (Originality / Fit / Feasibility / Portability, lower portability is better):** 4 / 5 / 4 / 2. Total 15.
+
+### B. Control room (process metaphor)
+- **Idea:** The site is a production control room: status lights, live clock, incident log, uptime.
+- **Layout rule:** status board grid; every section carries a status dot (OPERATIONAL) and a mono timestamp.
+- **Motion verb:** "tick" — lights blink, counters roll, the clock never stops.
+- **Signature moment:** the Finder window as a live console with a blinking cursor and a scrolling test log from Automation Hub.
+- **Screenshot frame:** widget strip — live Jakarta clock, memo, status board.
+- **Anchor:** Rama does L2 production support and built Automation Hub; monitoring and incident handling are his daily work.
+- **Scores:** 3 / 4 / 4 / 3. Total 14. Runner-up: steal the live clock + status dots for the widget strip.
+
+### C. Pipeline (material: CI/CD)
+- **Idea:** The site is a CI/CD pipeline: Build → Test → Deploy. Each chapter is a stage with a progress line.
+- **Layout rule:** one horizontal pipeline runs across the top; sections check in as stages pass.
+- **Motion verb:** "ship" — stages light up in sequence, a build number ticks.
+- **Signature moment:** scrolling runs the pipeline; the contact section is the green "DEPLOYED" stamp.
+- **Screenshot frame:** chapters as pipeline stages with a filling progress line.
+- **Anchor:** Rama ships via CI/CD (IIS, Azure Kubernetes) and tests with Playwright/Selenium/Appium.
+- **Scores:** 3 / 4 / 5 / 3. Total 15. Runner-up: steal the filling progress line idea — merged into concept A as the dimension line.
+
+**Pick: A. Reason in one line:** it is the only concept that is both already-approved identity (blueprint navy + yellow) and a complete rule system that survives to the footer, case pages and 404.
+
+### Concept Card
+```
+Idea:        A portfolio drafted live on blueprint paper: grid, dimension lines, spec plates.
+Metaphor:    Engineering drawing (gambar teknik).
+Signature:   One signal-yellow dimension line draws itself down the page as you scroll,
+             measuring every chapter; the ID card hangs from it like a spec plate.
+Emotion:     Precise, engineered, quietly confident. First 3 seconds: "this person ships."
+Motion verb: draft — lines draw, plates settle, measurements tick in.
+Screenshot:  Hero: giant name over blueprint grid, lanyard ID card, yellow dimension line.
+```
+
+### Genericness test
+A generic model given "portfolio for a fullstack engineer" would land on: dark hero, gradient blob, three feature cards, purple-blue accent, generic skill bars. This design changes: the dimension line as the single driver, chapters as numbered sheets, Finder window as project browser, counted skills, mono annotation type. What changed after the test: removed the generic "services" cards entirely; skills became counted evidence; the accent is signal yellow on deep navy, not a gradient.
+
+## Phase 2: Art direction system
+
+### Palette (6 named values)
+| Role | Name | Hex |
+|---|---|---|
+| Ground | Blueprint | #0A1930 |
+| Ground 2 (panels) | Blueprint Deep | #0D2242 |
+| Ink | Paper Ink | #EAF0F7 |
+| Muted | Pencil | #93A5BB |
+| Line | Grid Line | #22395A |
+| Accent | Signal Yellow | #FFD60A |
+
+Blueprint blue for dimension lines and links: #4C8DFF (sparingly, for the lanyard strap and small links). No gradients, no purple-blue AI gradient, no cream/terracotta.
+
+### Type
+- **Display + body:** Plus Jakarta Sans (400–800), via `next/font/google`. Display tracking −0.01em, leading 0.9–1.05. Body 16–18px, leading 1.5–1.6.
+- **Annotations / mono:** JetBrains Mono (400/500) for labels, dimensions, coordinates, counts. Uppercase micro-labels, letter-spacing 0.08em.
+- **Fluid scale:** `--t-mega: clamp(3.5rem, 1.2rem + 11vw, 9rem)` hero name; `--t-xl: clamp(2.5rem, 1.4rem + 4.8vw, 6rem)`; `--t-l`, `--t-m`, `--t-body` per engine tokens.
+
+### Grid & rhythm
+- 12 columns, gutter `clamp(1rem, 0.6rem + 1.6vw, 2.5rem)`, max width 1440px, centered.
+- Section rhythm varies: hero 100svh, chapters generous (18vh padding), Finder window breaks the grid (floating), skills dense index, contact full-bleed navy panel.
+- Alignment rule: all section labels align to the left grid edge; the dimension line runs at the right gutter.
+
+### Shape
+- One radius rule: 12px for cards/windows, 999px for pills/chips, 0 for the dimension line and hairlines.
+
+### Motion language
+- Easing family: `expo.out` (entrances), `expo.inOut` (curtain), `power3.out` (small UI). REA tokens: durations stagger 40ms, micro 80ms, quick .15s, fast .25s, medium .35s, slow .4s, very-slow .5s; smooth-out `cubic-bezier(.22,1,.36,1)`; press scale .97.
+- Motion verb "draft": lines draw via clip-path/scaleX, plates settle (fade + rise 12px), counters tick. Stagger 40–80ms.
+- One driver module: scroll progress drives the dimension line fill + chapter year numerals + dock progress. Idle: the lanyard card sways ~1deg slowly; the clock ticks. Paused off-screen and under reduced motion.
+- Reduced motion: no Lenis, no GL (none), no scrub, no loader theatrics, all content visible.
+
+### Composition plan (ASCII wireframes, one layout family per section)
+```
+HEADER (sticky): [R. RISQULLAH ———— Perjalanan | Proyek | Keahlian | Kontak] [ID|EN] [Unduh CV]
+                 thin signal progress line under header
+HERO:  [status line: ● Available — Jakarta, ID]        [ID CARD on lanyard]
+       RAMA                                           [photo | name | role]
+       AUFA DHA                                       [AGIT · sejak 2026]
+       RISQULLAH (giant, 2 lines)
+       Fullstack Engineer — intro paragraph
+       [Unduh CV (PDF)] [Baca perjalanan saya]
+       fact row: Sekarang AGIT | Fokus React .NET Flutter | 5+ thn
+       >>> dimension line (yellow) starts at right edge, draws down
+WIDGETS: [jam live WIB — analog, klik digital] [memo kuning] [status: ● Semua sistem operasional]
+BAB 01 (AGIT 2026): giant "2026" + statement + role line + 4 proyek (Finder trigger)
+FINDER WINDOW (project browser, floating): traffic lights | search | grid/list
+       sidebar: Favorites + Tags | grid: folder proyek | detail panel: STACK chips
+BAB 02 (Otoparts 2023): giant "2023" + statement + role line
+BAB 03 (Ebworx 2021): giant "2021" + statement + role line
+BAB 04 (Pendidikan 2016): giant "2016" + Satya Wacana CS, GPA 3.41
+SKILLS: intro col | 3 cols (Frontend / Backend & data / Alat & platform) — name + "N proyek" counted
+KONTAK: navy panel — Email | Telepon | LinkedIn | Unduh CV (PDF)
+FOOTER: name, year, colophon (Plus Jakarta Sans + JetBrains Mono, Next.js), "Dibuat dengan Next.js"
+DOCK (desktop ≥1024px, bottom centre): glass slab, magnify on hover, section dots, progress line above
+OVERLAY "Semua proyek": numbered list of all projects, Esc/Tutup, focus-trapped
+```
+
+### Sections and their layout families
+1. Hero: 2-column asymmetric (text left, ID card right).
+2. Widgets: 3-card strip.
+3. Chapters: numbered narrative, giant year left, statement right.
+4. Finder: floating window (breaks the grid on purpose).
+5. Skills: counted index, 3 columns.
+6. Contact: full-bleed panel.
+7. Footer: minimal, mono.
+
+### Loader
+Short (max 2.6s, real progress on fonts + hero image). Navy curtain, mono counter "000–100", name in display type. Exit: curtain lifts, hero name reveals. Only because the brief (portfolio) earns it.
+
+### Page transition
+Curtain wipe in signal yellow over navy (clip-path iris from click point is overkill here; a clean vertical wipe with the dimension line motif). Back/forward skips the curtain.
+
+### 404
+Blueprint sheet: "SHEET NOT FOUND", dimension lines, mono "404 — halaman ini tidak ada di gambar", button "Kembali ke beranda". Carries the concept.
+
+## Assumptions (must be listed in the final message)
+- Profile photo is 150x150 (2.7 KB) — low resolution for the ID card. Owner should supply a higher-res portrait; the card is designed to still look intentional at small size.
+- Site URL for canonical/OG/sitemap is a placeholder until the Vercel URL exists: use the deployed Vercel URL once known.
+- Project case-study copy is written from CV bullet points only; no invented metrics. "30.000 pengguna" (Shop and Drive) and "40%" (Appium regression reduction) are real CV facts.
+- No GitHub data is shown anywhere by design (owner rule), so the widget strip uses clock + memo + status only, no contributions heatmap.
+- Onboarding tour card (REA comp 9) is NOT built: first-visit persistence needs browser storage and the static Space version skipped it; keep it out of the Next.js build too (scope cut, noted here).
