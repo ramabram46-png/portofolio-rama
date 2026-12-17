@@ -68,6 +68,7 @@ export const hero = {
   idCard: {
     role: { id: 'Fullstack Engineer', en: 'Fullstack Engineer' },
     footer: { id: 'AGIT · sejak 2026', en: 'AGIT · since 2026' },
+    hint: { id: 'Seret kartunya untuk memainkan · sentil cepat untuk membalik', en: 'Drag the card to play · flick fast to flip it' },
   },
   memo: {
     id: 'Menjaga aplikasi enterprise tetap stabil, dari insiden sampai rilis.',
