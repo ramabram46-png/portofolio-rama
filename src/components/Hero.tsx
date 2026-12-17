@@ -5,12 +5,16 @@ import { gsap } from 'gsap';
 import { hero, site, t, ui } from '@/data/site';
 import { prefersReducedMotion } from '@/engine/env';
 import { useLang } from './LangContext';
+import { HelloSticker, Sparkle, PlusMark, StarburstBadge, LinkedInIcon, InstagramIcon, MailIcon } from './Doodles';
 
 // ---------------------------------------------------------------------------
 // Terminal ID card — Gaya 2 (pilihan Rama, 17 Des 2026).
 // A restrained dark zsh window on the same orange lanyard: title bar with
 // three dots, one whoami line, portrait + role, AGIT branding, nothing
 // invented (no barcode, QR, fake ID number, fake JSON, fake status rows).
+// Fusion A (17 Des 2026) restyles the hero around it: chunky orange name,
+// cream stickers, starburst badge, chunky intro cards — the card itself and
+// its physics are untouched.
 // ---------------------------------------------------------------------------
 const STRAP_REST = 40;
 const STRAP_BASE = 120; // strap element height; visual height = scaleY * 120
@@ -193,50 +197,95 @@ export function Hero() {
     </div>
   );
 
+  // Fusion A: the name is three chunky lines (Rama / Aufadha / Risqullah).
+  const nameLines = [...hero.nameLines[0].split(' '), hero.nameLines[1]];
+  // Real stack chips for the Tools intro card — from the real skill groups,
+  // never the mockup's invented PostgreSQL.
+  const toolChips = ['React', '.NET', 'Flutter', 'TypeScript'];
+
   return (
-    <section id="beranda" className="blueprint-grid relative" aria-labelledby="hero-heading">
+    <section id="beranda" className="blueprint-grid relative" aria-labelledby="hero-heading" style={{ overflow: 'clip' }}>
       <style>{`@keyframes term-blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } } .term-cursor { display: inline-block; width: 9px; height: 1.05em; background: ${TERM.yellow}; vertical-align: text-bottom; animation: term-blink 1.1s steps(1) infinite; } @media (prefers-reduced-motion: reduce) { .term-cursor { animation: none; } }`}</style>
-      <div className="wrap grid gap-10 py-16 md:grid-cols-12 md:items-center md:py-24">
-        <div className="md:col-span-7">
-          <p data-reveal="fade" data-intro className="flex items-center gap-2" style={{ color: 'var(--c-muted)', fontSize: '0.95rem' }}>
-            <span aria-hidden="true" style={{ width: 10, height: 10, borderRadius: '50%', background: 'var(--c-accent)', display: 'inline-block' }} />
-            {t(hero.status, lang)}
-          </p>
+      <div className="wrap grid gap-10 pt-14 pb-10 md:grid-cols-12 md:items-center md:pt-20 md:pb-14">
+        <div className="relative md:col-span-7">
+          {/* Doodles around the name (desktop only, decorative). */}
+          <div aria-hidden="true" className="pointer-events-none absolute hidden lg:block" style={{ top: -8, right: 24 }}>
+            <Sparkle size={26} />
+          </div>
+          <div aria-hidden="true" className="pointer-events-none absolute hidden lg:block" style={{ top: 120, right: -6 }}>
+            <PlusMark size={20} color="#FF7A1A" />
+          </div>
+          <div data-reveal="fade" data-intro>
+            <HelloSticker size={1.15} />
+          </div>
           <h1
             id="hero-heading"
             data-reveal="up"
             data-intro
-            style={{ fontSize: 'var(--t-mega)', lineHeight: 0.95, fontWeight: 800, letterSpacing: '-0.01em', marginTop: '1.5rem' }}
+            className="chunky-name"
+            style={{ fontSize: 'clamp(3.1rem, 1rem + 8.5vw, 6.9rem)', marginTop: '1.1rem' }}
           >
-            {hero.nameLines[0]}
-            <br />
-            {hero.nameLines[1]}
+            {nameLines.map((line) => (
+              <span key={line} style={{ display: 'block' }}>
+                {line}
+              </span>
+            ))}
           </h1>
-          <p data-reveal="up" data-intro data-delay="0.1" style={{ fontSize: 'var(--t-m)', fontWeight: 600, marginTop: '1.25rem' }}>
-            {t(hero.role, lang)}
+          <p data-reveal="up" data-intro data-delay="0.1" style={{ marginTop: '1.5rem' }}>
+            <span
+              style={{
+                display: 'inline-flex', alignItems: 'center', gap: '0.5rem',
+                background: 'var(--c-pill)', color: '#FFF3D6',
+                border: '2px dashed rgb(255 243 214 / 0.65)', borderRadius: 999,
+                padding: '0.55rem 1.1rem', fontFamily: 'var(--f-chunky)', fontWeight: 700,
+                fontSize: '1.05rem', lineHeight: 1.2,
+              }}
+            >
+              <span aria-hidden="true" style={{ color: 'var(--c-accent)' }}>✦</span>
+              {t(hero.role, lang)} @ AGIT
+            </span>
           </p>
-          <p data-reveal="up" data-intro data-delay="0.2" style={{ maxWidth: '52ch', marginTop: '0.75rem', color: 'var(--c-muted)', fontSize: '1.1rem', lineHeight: 1.6 }}>
+          <p data-reveal="up" data-intro data-delay="0.2" style={{ maxWidth: '52ch', marginTop: '1.25rem', color: 'var(--c-muted)', fontSize: '1.1rem', lineHeight: 1.6 }}>
             {t(hero.intro, lang)}
           </p>
           <div data-reveal="up" data-intro data-delay="0.3" className="flex flex-wrap gap-3" style={{ marginTop: '2rem' }}>
-            <a href={site.cvPdf} download className="btn btn-primary" data-magnetic="0.2">
-              {t(ui.nav.downloadCvPdf, lang)}
+            <a href="#proyek" className="btn-chunky" data-magnetic="0.2" data-no-transition>
+              {t(ui.nav.viewWork, lang)}
+              <span aria-hidden="true">→</span>
             </a>
-            <a href="#perjalanan" className="btn btn-outline" data-no-transition>
-              {t(ui.nav.readJourney, lang)}
+            <a href={site.cvPdf} download className="btn-chunky-ghost" data-no-transition>
+              {t(ui.nav.downloadCv, lang)}
+              <span aria-hidden="true">↓</span>
             </a>
           </div>
-          <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3" style={{ marginTop: '3rem' }}>
-            {hero.facts.map((f) => (
-              <div key={f.label.id} style={{ borderTop: '1px solid var(--c-line)', paddingTop: '0.75rem' }}>
-                <dt className="mono-label">{t(f.label, lang)}</dt>
-                <dd style={{ fontWeight: 600, marginTop: '0.25rem' }}>{t(f.value, lang)}</dd>
-              </div>
-            ))}
-          </dl>
+          <div data-reveal="up" data-intro data-delay="0.4" className="flex flex-wrap items-center gap-3" style={{ marginTop: '1.75rem' }}>
+            <a href={site.linkedin} target="_blank" rel="noopener noreferrer" className="social-btn" aria-label="LinkedIn">
+              <LinkedInIcon />
+            </a>
+            <a href="https://instagram.com/rama.aufadha" target="_blank" rel="noopener noreferrer" className="social-btn" aria-label="Instagram">
+              <InstagramIcon />
+            </a>
+            <a href={`mailto:${site.email}`} className="social-btn" aria-label="Email">
+              <MailIcon />
+            </a>
+            <span aria-hidden="true" style={{ width: 1, height: 24, background: 'var(--c-line)', marginInline: '0.25rem' }} />
+            <span style={{ color: 'var(--c-muted)', fontSize: '0.95rem', display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
+              <span aria-hidden="true" style={{ width: 8, height: 8, borderRadius: '50%', background: 'var(--c-accent)', display: 'inline-block' }} />
+              {lang === 'id' ? 'Berbasis di Indonesia' : 'Based in Indonesia'}
+            </span>
+          </div>
         </div>
-        <div className="md:col-span-5" data-reveal="scale" data-intro data-delay="0.2">
+        <div className="relative md:col-span-5" data-reveal="scale" data-intro data-delay="0.2">
           <div className="id-card mx-auto" data-id-card style={{ maxWidth: 330, position: 'relative' }}>
+            {/* Stickers on the card (Fusion A): mini "Hello, I'm" above the
+                top-left corner (clear of the title bar) + starburst badge.
+                pointer-events none so they never block dragging the card. */}
+            <div aria-hidden="true" className="pointer-events-none absolute hidden sm:block" style={{ top: -32, left: -34, zIndex: 3 }}>
+              <HelloSticker size={0.85} rotate={-8} />
+            </div>
+            <div aria-hidden="true" className="pointer-events-none absolute" style={{ top: -22, right: -18, zIndex: 3, rotate: '10deg' }}>
+              <StarburstBadge size={92} />
+            </div>
             {/* Lanyard strap (stretches visually when the card is pulled down) */}
             <div
               ref={strapRef}
@@ -396,6 +445,55 @@ export function Hero() {
               </p>
             </div>
           </div>
+          {/* (The "that's me!" note was tried here and removed: at this width
+              it always collides with the card or its caption. The hero keeps
+              the two "Hello, I'm" stickers, the starburst, sparkles and plus
+              marks as its doodles.) */}
+        </div>
+      </div>
+
+      {/* Chunky intro cards (Fusion A): links into the real sections — the
+          Work card is only an intro link; the Finder below stays the Work
+          section itself. */}
+      <div className="wrap" style={{ paddingBottom: '3.5rem' }}>
+        <div className="grid gap-4 md:grid-cols-3">
+          <a href="#perjalanan" data-no-transition data-reveal="up" className="hero-card" style={{ background: 'var(--c-orange)', color: '#160B02' }}>
+            <span className="hero-card__icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M15.5 8.5l-2 5-5 2 2-5z" />
+              </svg>
+            </span>
+            <span className="font-chunky" style={{ fontWeight: 800, fontSize: '1.6rem', lineHeight: 1.05 }}>{t(ui.heroCards.journey.title, lang)}</span>
+            <span style={{ fontSize: '0.98rem', lineHeight: 1.5, opacity: 0.85 }}>{t(ui.heroCards.journey.text, lang)}</span>
+            <span className="hero-card__cta">{t(ui.heroCards.journey.cta, lang)} <span aria-hidden="true">→</span></span>
+          </a>
+          <a href="#proyek" data-no-transition data-reveal="up" data-delay="0.1" className="hero-card" style={{ background: 'var(--c-accent)', color: '#160B02' }}>
+            <span className="hero-card__icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                <rect x="2.5" y="7.5" width="19" height="13" rx="2.5" />
+                <path d="M8.5 7.5V6a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v1.5M2.5 12.5h19" />
+              </svg>
+            </span>
+            <span className="font-chunky" style={{ fontWeight: 800, fontSize: '1.6rem', lineHeight: 1.05 }}>{t(ui.heroCards.work.title, lang)}</span>
+            <span style={{ fontSize: '0.98rem', lineHeight: 1.5, opacity: 0.85 }}>{t(ui.heroCards.work.text, lang)}</span>
+            <span className="hero-card__cta">{t(ui.heroCards.work.cta, lang)} <span aria-hidden="true">→</span></span>
+          </a>
+          <a href="#keahlian" data-no-transition data-reveal="up" data-delay="0.2" className="hero-card hero-card--navy" style={{ background: 'var(--c-bg2)', color: 'var(--c-fg)', borderColor: 'var(--c-accent)' }}>
+            <span className="hero-card__icon" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+              </svg>
+            </span>
+            <span className="font-chunky" style={{ fontWeight: 800, fontSize: '1.6rem', lineHeight: 1.05 }}>{t(ui.heroCards.tools.title, lang)}</span>
+            <span style={{ fontSize: '0.98rem', lineHeight: 1.5, color: 'var(--c-muted)' }}>{t(ui.heroCards.tools.text, lang)}</span>
+            <span style={{ display: 'flex', flexWrap: 'wrap', gap: '0.35rem' }}>
+              {toolChips.map((chip) => (
+                <span key={chip} className="font-mono" style={{ fontSize: '0.78rem', padding: '0.25rem 0.6rem', borderRadius: 999, border: '1px solid var(--c-line)', background: 'rgb(10 25 48 / 0.7)' }}>{chip}</span>
+              ))}
+            </span>
+            <span className="hero-card__cta">{t(ui.heroCards.tools.cta, lang)} <span aria-hidden="true">→</span></span>
+          </a>
         </div>
       </div>
     </section>

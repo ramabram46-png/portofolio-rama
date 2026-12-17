@@ -49,7 +49,7 @@ function ClockCard() {
     return (
       <div
         aria-label={t(ui.widgets.clock, lang)}
-        style={{ background: 'var(--c-bg2)', border: '1px solid var(--c-line)', borderRadius: 12, padding: '1.25rem', width: '100%', minHeight: 44 }}
+        style={{ background: 'var(--c-bg2)', border: '2px solid var(--c-line)', borderRadius: 20, padding: '1.25rem', width: '100%', minHeight: 44 }}
       >
         <span className="mono-label">{t(ui.widgets.clock, lang)} · WIB</span>
         <span className="font-mono" style={{ display: 'block', fontSize: '2rem', marginTop: '0.75rem' }}>--:--:--</span>
@@ -76,7 +76,7 @@ function ClockCard() {
       onClick={() => setDigital((v) => !v)}
       aria-label={`${t(ui.widgets.clock, lang)} ${fmt.format(now)}`}
       className="text-left"
-      style={{ background: 'var(--c-bg2)', border: '1px solid var(--c-line)', borderRadius: 12, padding: '1.25rem', width: '100%', minHeight: 44 }}
+      style={{ background: 'var(--c-bg2)', border: '2px solid var(--c-line)', borderRadius: 20, padding: '1.25rem', width: '100%', minHeight: 44 }}
     >
       <span className="mono-label">{t(ui.widgets.clock, lang)} · WIB</span>
       {digital ? (
@@ -122,7 +122,7 @@ export function Widgets() {
     {
       key: 'memo',
       body: (
-        <div style={{ background: 'var(--c-accent)', color: 'var(--c-bg)', borderRadius: 12, padding: '1.25rem', height: '100%' }}>
+        <div style={{ background: 'var(--c-accent)', color: 'var(--c-bg)', borderRadius: 20, padding: '1.25rem', height: '100%' }}>
           <span className="mono-label" style={{ color: 'var(--c-bg)' }}>
             {t(ui.widgets.memo, lang)}
           </span>
@@ -136,9 +136,9 @@ export function Widgets() {
     {
       key: 'now',
       body: (
-        <div style={{ background: 'var(--c-bg2)', border: '1px solid var(--c-line)', borderRadius: 12, padding: '1.25rem', height: '100%' }}>
+        <div style={{ background: 'var(--c-bg2)', border: '2px solid var(--c-line)', borderRadius: 20, padding: '1.25rem', height: '100%' }}>
           <span className="mono-label">{t(ui.widgets.now, lang)}</span>
-          <p style={{ fontWeight: 700, fontSize: '1.25rem', marginTop: '0.75rem' }}>AGIT</p>
+          <p className="font-chunky" style={{ fontWeight: 800, fontSize: '1.5rem', marginTop: '0.75rem' }}>AGIT</p>
           <p style={{ color: 'var(--c-muted)', marginTop: '0.25rem' }}>
             {site.role} · {lang === 'id' ? 'sejak Apr 2026' : 'since Apr 2026'}
           </p>

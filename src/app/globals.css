@@ -8,8 +8,13 @@
   --color-line: #22395a;
   --color-accent: #ffd60a;
   --color-blue: #4c8dff;
+  --color-orange: #ff7a1a;
+  --color-cream: #fff3d6;
+  --color-pill: #6b4226;
   --font-display: var(--font-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace;
+  --font-chunky: var(--font-baloo), "Baloo 2", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-hand: var(--font-caveat), "Caveat", cursive;
 }
 
 :root {
@@ -20,9 +25,14 @@
   --c-line: #22395a;
   --c-accent: #ffd60a;
   --c-blue: #4c8dff;
+  --c-orange: #ff7a1a;
+  --c-cream: #fff3d6;
+  --c-pill: #6b4226;
   --c-curtain: var(--c-bg);
   --f-display: var(--font-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
   --f-body: var(--font-jakarta), "Plus Jakarta Sans", system-ui, sans-serif;
+  --f-chunky: var(--font-baloo), "Baloo 2", "Plus Jakarta Sans", system-ui, sans-serif;
+  --f-hand: var(--font-caveat), "Caveat", cursive;
   --t-mega: clamp(3.5rem, 1.2rem + 11vw, 9rem);
   --t-xl: clamp(2.5rem, 1.4rem + 4.8vw, 6rem);
   --t-l: clamp(1.75rem, 1.3rem + 1.9vw, 3rem);
@@ -141,12 +151,116 @@ html:not(.js) #loader, #loader[hidden] { display: none; }
   font-family: var(--font-mono); font-size: var(--t-xs); letter-spacing: 0.08em;
   text-transform: uppercase; color: var(--c-muted);
 }
+/* Fusion A (17 Des 2026): dotted blueprint — dots, not full grid lines. */
 .blueprint-grid {
-  background-image:
-    linear-gradient(rgb(34 57 90 / 0.35) 1px, transparent 1px),
-    linear-gradient(90deg, rgb(34 57 90 / 0.35) 1px, transparent 1px);
-  background-size: 56px 56px;
+  background-image: radial-gradient(circle, rgb(147 165 187 / 0.32) 1.2px, transparent 1.4px);
+  background-size: 26px 26px;
 }
+.blueprint-dots-soft {
+  background-image: radial-gradient(circle, rgb(147 165 187 / 0.18) 1px, transparent 1.2px);
+  background-size: 26px 26px;
+}
+
+/* ---- Fusion A pieces ---- */
+.font-chunky { font-family: var(--f-chunky); }
+.font-hand { font-family: var(--f-hand); }
+/* Chunky hero name: solid orange fill, dark navy outline faked with layered
+   shadows plus a hard offset drop shadow — the sticker look from the mockup. */
+.chunky-name {
+  font-family: var(--f-chunky);
+  font-weight: 800;
+  color: var(--c-orange);
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+  text-shadow:
+    -2px -2px 0 #06101f, 2px -2px 0 #06101f, -2px 2px 0 #06101f, 2px 2px 0 #06101f,
+    -2px 0 0 #06101f, 2px 0 0 #06101f, 0 -2px 0 #06101f, 0 2px 0 #06101f,
+    5px 6px 0 rgb(6 16 31 / 0.9);
+}
+/* Section titles in the same chunky voice, white (not orange) so long
+   headings stay readable. */
+.section-title {
+  font-family: var(--f-chunky);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+/* Cream paper sticker with a handwriting line (Caveat). */
+.sticker {
+  display: inline-block;
+  background: var(--c-cream);
+  color: #1d2b45;
+  font-family: var(--f-hand);
+  font-weight: 600;
+  line-height: 1;
+  padding: 0.45em 0.7em 0.55em;
+  border-radius: 4px;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.35);
+  rotate: -4deg;
+}
+/* Chunky pill buttons: orange fill, dark hard shadow, no soft blur. */
+.btn-chunky {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  min-height: 52px; padding: 0.8rem 1.5rem; border-radius: 999px;
+  background: var(--c-orange); color: #160b02; font-family: var(--f-chunky);
+  font-weight: 700; font-size: 1.05rem; line-height: 1.1; text-align: center;
+  border: 2px solid #160b02;
+  box-shadow: 0 4px 0 #160b02;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s;
+}
+.btn-chunky:active { transform: translateY(3px); box-shadow: 0 1px 0 #160b02; }
+@media (hover: hover) { .btn-chunky:hover { transform: translateY(-2px); box-shadow: 0 6px 0 #160b02; } }
+.btn-chunky-ghost {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  min-height: 52px; padding: 0.8rem 1.5rem; border-radius: 999px;
+  background: transparent; color: var(--c-fg); font-family: var(--f-chunky);
+  font-weight: 700; font-size: 1.05rem; line-height: 1.1; text-align: center;
+  border: 2px solid var(--c-fg);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s, color 0.2s;
+}
+.btn-chunky-ghost:active { transform: scale(0.97); }
+@media (hover: hover) { .btn-chunky-ghost:hover { border-color: var(--c-accent); color: var(--c-accent); } }
+/* Chunky intro cards under the hero (Journey / Work / Tools). */
+.hero-card {
+  border-radius: 22px;
+  padding: 1.5rem 1.5rem 1.35rem;
+  border: 2px solid #160b02;
+  box-shadow: 0 6px 0 rgb(0 0 0 / 0.35);
+  display: flex; flex-direction: column; align-items: flex-start; gap: 0.6rem;
+  height: 100%;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: hover) { .hero-card:hover { transform: translateY(-4px) rotate(-0.5deg); } }
+.hero-card__icon {
+  width: 52px; height: 52px; border-radius: 50%;
+  display: grid; place-items: center; flex-shrink: 0;
+  background: var(--c-cream); color: #160b02;
+  border: 2px solid #160b02;
+}
+.hero-card__cta {
+  margin-top: auto;
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  font-family: var(--f-chunky); font-weight: 700; font-size: 0.95rem;
+  padding: 0.45rem 0.9rem; border-radius: 999px;
+  background: #160b02; color: var(--c-cream);
+}
+.hero-card--navy .hero-card__cta { background: var(--c-accent); color: #160b02; }
+/* Handwriting margin notes (Caveat), decorative only. */
+.doodle-note {
+  font-family: var(--f-hand);
+  font-weight: 600;
+  color: var(--c-cream);
+  line-height: 1.05;
+  opacity: 0.9;
+}
+.social-btn {
+  width: 44px; height: 44px; border-radius: 50%;
+  display: inline-grid; place-items: center;
+  border: 1.5px solid var(--c-line); color: var(--c-fg);
+  background: rgb(13 34 66 / 0.6);
+  transition: border-color 0.2s, color 0.2s, transform 0.2s;
+}
+@media (hover: hover) { .social-btn:hover { border-color: var(--c-accent); color: var(--c-accent); transform: translateY(-2px); } }
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
   min-height: 48px; padding: 0.75rem 1.25rem; border-radius: 999px;

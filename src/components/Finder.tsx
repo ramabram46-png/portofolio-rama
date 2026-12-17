@@ -135,7 +135,7 @@ export function Finder() {
   return (
     <section id="proyek" aria-labelledby="work-heading" className="wrap" style={{ paddingTop: '4vh', paddingBottom: '9vh' }}>
       <p className="mono-label">{t(ui.sections.projects, lang)} · {projects.length}</p>
-      <h2 id="work-heading" data-reveal="up" style={{ fontSize: 'var(--t-xl)', fontWeight: 800, lineHeight: 1, marginTop: '1rem' }}>
+      <h2 id="work-heading" data-reveal="up" className="section-title" style={{ fontSize: 'var(--t-xl)', marginTop: '1rem' }}>
         {t(ui.sections.projects, lang)}
       </h2>
       <p data-reveal="up" style={{ color: 'var(--c-muted)', marginTop: '0.75rem' }}>
@@ -180,7 +180,7 @@ export function Finder() {
               background: 'rgb(13 34 66 / 0.92)',
               backdropFilter: 'blur(12px)',
               border: '1px solid var(--c-line)',
-              borderRadius: maximized ? 0 : 14,
+              borderRadius: maximized ? 0 : 20,
               display: 'flex',
               flexDirection: 'column',
               overflow: 'hidden',
@@ -242,8 +242,8 @@ export function Finder() {
             {/* Mobile filter bar: the sidebar (Favorites/Tags) is hidden below
                 sm, so without this row phones have no way to filter at all. */}
             <div
-              className="sm:hidden"
-              style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', padding: '0.6rem 1rem', borderBottom: '1px solid var(--c-line)', overflowX: 'auto' }}
+              className="flex sm:hidden"
+              style={{ gap: '0.5rem', alignItems: 'center', padding: '0.6rem 1rem', borderBottom: '1px solid var(--c-line)', overflowX: 'auto' }}
             >
               {(['recents', 'all', 'live'] as Filter[]).map((f) => (
                 <button

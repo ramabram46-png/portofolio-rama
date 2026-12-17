@@ -6,7 +6,7 @@ import { AllProjects } from '@/components/AllProjects';
 import { LangProvider } from '@/components/LangContext';
 import { Motion } from '@/components/Motion';
 import { site } from '@/data/site';
-import { display, mono } from './fonts';
+import { display, mono, chunky, hand } from './fonts';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -38,7 +38,7 @@ const jsonLd = {
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <html lang="id" className={`${display.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html lang="id" className={`${display.variable} ${mono.variable} ${chunky.variable} ${hand.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: flags }} />
       </head>

@@ -5,10 +5,10 @@ import { useLang } from './LangContext';
 export function Contact() {
   const { lang } = useLang();
   return (
-    <section id="kontak" aria-labelledby="contact-heading" style={{ background: 'var(--c-bg2)', borderTop: '1px solid var(--c-line)' }}>
+    <section id="kontak" aria-labelledby="contact-heading" className="blueprint-dots-soft" style={{ background: 'var(--c-bg2)', borderTop: '1px solid var(--c-line)' }}>
       <div className="wrap" style={{ paddingTop: '9vh', paddingBottom: '9vh' }}>
         <p className="mono-label">{t(ui.sections.contact, lang)}</p>
-        <h2 id="contact-heading" data-reveal="up" style={{ fontSize: 'var(--t-xl)', fontWeight: 800, lineHeight: 1, marginTop: '1rem' }}>
+        <h2 id="contact-heading" data-reveal="up" className="section-title" style={{ fontSize: 'var(--t-xl)', marginTop: '1rem' }}>
           {t(ui.sections.contact, lang)}
         </h2>
         <p data-reveal="up" style={{ color: 'var(--c-muted)', marginTop: '0.75rem' }}>

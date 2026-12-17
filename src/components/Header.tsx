@@ -1,5 +1,4 @@
 'use client';
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { site, t, ui } from '@/data/site';
 import { useLang } from './LangContext';
@@ -25,8 +24,20 @@ export function Header() {
       style={{ background: 'rgb(10 25 48 / 0.9)', backdropFilter: 'blur(8px)', borderBottom: '1px solid var(--c-line)' }}
     >
       <div className="wrap flex items-center justify-between gap-4" style={{ minHeight: 64 }}>
-        <a href={home ? '#beranda' : '/'} className="font-bold" style={{ fontSize: '1.1rem', letterSpacing: '-0.01em' }} data-no-transition>
-          R. Risqullah
+        <a href={home ? '#beranda' : '/'} data-no-transition style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
+          <span
+            aria-hidden="true"
+            style={{
+              display: 'inline-grid', placeItems: 'center', width: 34, height: 34, borderRadius: 10,
+              background: 'var(--c-orange)', color: '#160B02', border: '2px solid #160B02',
+              fontFamily: 'var(--f-chunky)', fontWeight: 800, fontSize: '1rem', lineHeight: 1,
+            }}
+          >
+            {'</>'}
+          </span>
+          <span className="font-chunky" style={{ fontWeight: 800, fontSize: '1.3rem', letterSpacing: '-0.01em' }}>
+            rama<span style={{ color: 'var(--c-orange)' }}>.dev</span>
+          </span>
         </a>
         <nav aria-label={lang === 'id' ? 'Navigasi utama' : 'Main navigation'} className="hidden items-center gap-6 md:flex">
           <a className="nav-link" href={href('perjalanan')} data-no-transition>
@@ -68,9 +79,16 @@ export function Header() {
               </button>
             ))}
           </div>
-          <Link href={site.cvPdf} download className="btn btn-primary hidden sm:inline-flex" style={{ minHeight: 40, padding: '0.5rem 1rem', fontSize: '0.9rem' }}>
-            {t(ui.nav.downloadCv, lang)}
-          </Link>
+          <span className="hidden sm:inline-flex">
+            <a
+              href={`mailto:${site.email}`}
+              className="btn-chunky"
+              style={{ minHeight: 42, padding: '0.5rem 1.1rem', fontSize: '0.95rem', whiteSpace: 'nowrap' }}
+            >
+              {t(ui.nav.letsTalk, lang)}
+              <span aria-hidden="true">→</span>
+            </a>
+          </span>
         </div>
       </div>
       {/* Mobile nav: the desktop nav is hidden below md, so without this row

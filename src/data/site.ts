@@ -424,6 +424,27 @@ export const ui = {
     downloadCv: { id: 'Unduh CV', en: 'Download CV' },
     downloadCvPdf: { id: 'Unduh CV (PDF)', en: 'Download CV (PDF)' },
     readJourney: { id: 'Baca perjalanan saya', en: 'Read my journey' },
+    viewWork: { id: 'Lihat proyek saya', en: 'View My Work' },
+    letsTalk: { id: 'Hubungi saya', en: 'Let’s Talk' },
+  },
+  // Fusion A (17 Des 2026) — chunky intro cards under the hero. Copy is real
+  // (paths to the existing sections), no invented projects or timelines.
+  heroCards: {
+    journey: {
+      title: { id: 'Perjalanan', en: 'Journey' },
+      text: { id: 'Jalur, pelajaran, dan milestone sejauh ini.', en: 'My path, lessons, and milestones so far.' },
+      cta: { id: 'Jelajahi', en: 'Explore' },
+    },
+    work: {
+      title: { id: 'Proyek', en: 'Work' },
+      text: { id: 'Proyek pilihan dan hal yang sudah saya kirim.', en: 'Selected projects and things I’ve shipped.' },
+      cta: { id: 'Lihat proyek', en: 'See Projects' },
+    },
+    tools: {
+      title: { id: 'Alat yang saya pakai', en: 'Tools I use' },
+      text: { id: 'Stack harian untuk membangun, mengirim, dan scaling.', en: 'My everyday stack to build, ship, and scale.' },
+      cta: { id: 'Lihat semua alat', en: 'View all tools' },
+    },
   },
   sections: {
     journey: { id: 'Perjalanan', en: 'Journey' },
@@ -480,8 +501,8 @@ export const ui = {
     },
     backHome: { id: 'Kembali ke beranda', en: 'Back to home' },
     colophon: {
-      id: 'Plus Jakarta Sans + JetBrains Mono · Dibangun dengan Next.js',
-      en: 'Plus Jakarta Sans + JetBrains Mono · Built with Next.js',
+      id: 'Baloo 2 + Caveat + JetBrains Mono · Dibangun dengan Next.js',
+      en: 'Baloo 2 + Caveat + JetBrains Mono · Built with Next.js',
     },
   },
 };
