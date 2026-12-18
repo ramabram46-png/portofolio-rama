@@ -857,3 +857,27 @@ html:not(.js) #loader, #loader[hidden] { display: none; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
   html { scroll-behavior: auto; }
 }
+
+/* ---- Contact — compose window (Gaya 2, 18 Des 2026) ----
+   Dark terminal window like the hero ID card + contact rows with copy.
+   Starburst sits half outside the window corner; the Caveat note hides on
+   small screens so nothing overflows. */
+.contact-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 2rem; align-items: start; }
+@media (max-width: 900px) { .contact-grid { grid-template-columns: 1fr; } }
+.contact-window { position: relative; background: #0B1220; border: 1px solid #1E2B45; border-radius: 12px; box-shadow: 0 18px 40px rgb(0 0 0 / 0.45); }
+.contact-window__bar { display: flex; align-items: center; gap: 8px; padding: 10px 12px; background: #111A2E; border-bottom: 1px solid #1E2B45; border-radius: 12px 12px 0 0; }
+.contact-window__dot { width: 11px; height: 11px; border-radius: 50%; }
+.contact-field { width: 100%; background: transparent; border: 0; outline: none; color: #E6EDF3; font-family: var(--font-mono); font-size: 0.95rem; }
+.contact-field::placeholder { color: #8B9BB4; }
+.contact-field:focus-visible { outline: 2px solid var(--c-accent); outline-offset: 2px; border-radius: 4px; }
+.contact-row { display: flex; align-items: center; gap: 0.9rem; background: var(--c-bg); border: 1.5px solid var(--c-line); border-radius: 16px; padding: 0.9rem 1rem; }
+@media (hover: hover) { .contact-row:hover { border-color: var(--c-accent); } }
+.contact-copy { flex-shrink: 0; font-family: var(--font-mono); font-size: 0.78rem; padding: 0.45rem 0.7rem; border-radius: 999px; border: 1px solid var(--c-line); color: var(--c-fg); background: transparent; cursor: pointer; }
+@media (hover: hover) { .contact-copy:hover { border-color: var(--c-accent); color: var(--c-accent); } }
+.contact-note { position: absolute; top: -2.5rem; right: 7.5rem; color: var(--c-accent); font-size: 1.4rem; rotate: -3deg; white-space: nowrap; }
+@media (max-width: 900px) { .contact-note { display: none; } }
+.contact-starburst { position: absolute; top: -36px; right: -12px; transform: rotate(8deg); z-index: 2; }
+@media (max-width: 900px) {
+  .contact-starburst { top: -28px; right: 0; }
+  .contact-starburst svg { width: 88px; height: 88px; }
+}

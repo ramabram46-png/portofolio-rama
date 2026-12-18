@@ -491,6 +491,25 @@ export const ui = {
       id: 'Paling cepat dibalas lewat email.',
       en: 'Email gets the fastest reply.',
     },
+    // Contact Gaya 2 (18 Des 2026) — compose window + contact rows. The
+    // subject/body placeholders are greeting starters, not claims; the
+    // Send button builds a real mailto: link from what the visitor types.
+    // No availability claim anywhere (no "open to work", no freelance pill).
+    contactCompose: {
+      windowTitle: { id: 'new_message — compose', en: 'new_message — compose' },
+      to: { id: 'Kepada:', en: 'To:' },
+      subject: { id: 'Subjek:', en: 'Subject:' },
+      subjectPlaceholder: { id: 'Hello, Rama!', en: 'Hello, Rama!' },
+      bodyPlaceholder: { id: 'Tulis pesanmu di sini…', en: 'Write your message here…' },
+      sendEmail: { id: 'Kirim email', en: 'Send email' },
+      opensInEmailApp: { id: 'Dibuka lewat aplikasi email kamu', en: 'Opens in your email app' },
+      emailMeAt: { id: 'Kirim email ke', en: 'Email me at' },
+      callWhatsapp: { id: 'Telepon / WhatsApp', en: 'Call / WhatsApp' },
+      connectOn: { id: 'Terhubung di', en: 'Connect on' },
+      copy: { id: 'Salin', en: 'Copy' },
+      copied: { id: 'Disalin ✓', en: 'Copied ✓' },
+      note: { id: 'kirim langsung dari sini →', en: 'send it straight from here →' },
+    },
   },
   // Fusion 8+12 B (17 Des 2026) — Tools strip: spotlight sweep + drag.
   // Phase 10: closer to the mockup — big beam, huge active card, starburst.
