@@ -91,14 +91,14 @@ export const chapters = [
     year: '2016',
     range: { id: '2016 — 2020', en: '2016 — 2020' },
     employer: { id: 'Universitas Kristen Satya Wacana, Salatiga', en: 'Satya Wacana Christian University, Salatiga' },
-    title: { id: 'Ilmu Komputer — S1', en: 'Computer Science — Bachelor’s Degree' },
+    title: { id: 'Teknik Informatika — S1', en: 'Informatics Engineering — Bachelor’s Degree' },
     statement: {
-      id: 'Ilmu Komputer di Salatiga. IPK 3.41.',
-      en: 'Computer Science in Salatiga. GPA 3.41.',
+      id: 'Teknik Informatika di Salatiga. IPK 3.41.',
+      en: 'Informatics Engineering in Salatiga. GPA 3.41.',
     },
-    role: { id: 'S1 Ilmu Komputer — IPK 3.41', en: 'BSc Computer Science — GPA 3.41' },
+    role: { id: 'S1 Teknik Informatika — IPK 3.41', en: 'BSc Informatics Engineering — GPA 3.41' },
     // Grounded: the degree, the field, the city.
-    chips: ['B.Sc.', 'Computer Science', 'Salatiga'],
+    chips: ['B.Sc.', 'Informatics Engineering', 'Salatiga'],
     badge: null,
   },
   {

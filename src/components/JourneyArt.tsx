@@ -64,7 +64,7 @@ function BankArt() {
   );
 }
 
-/** 2016 — graduation cap + books (Computer Science, Salatiga). */
+/** 2016 — graduation cap + books (Informatics Engineering, Salatiga). */
 function GradArt() {
   return (
     <Frame>
