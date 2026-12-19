@@ -4,13 +4,13 @@
 export function JourneyArt({ no }: { no: string }) {
   switch (no) {
     case '01':
-      return <PeopleChartArt />;
-    case '02':
-      return <CartArt />;
-    case '03':
-      return <BankArt />;
-    case '04':
       return <GradArt />;
+    case '02':
+      return <BankArt />;
+    case '03':
+      return <CartArt />;
+    case '04':
+      return <PeopleChartArt />;
     default:
       return null;
   }

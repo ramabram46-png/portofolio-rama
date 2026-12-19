@@ -88,21 +88,36 @@ export const hero = {
 export const chapters = [
   {
     no: '01',
-    year: '2026',
-    range: { id: 'Apr 2026 — sekarang', en: 'Apr 2026 — present' },
-    employer: { id: 'PT Astra Graphia Information Technology', en: 'PT Astra Graphia Information Technology' },
-    title: { id: 'Fullstack Engineer', en: 'Fullstack Engineer' },
+    year: '2016',
+    range: { id: '2016 — 2020', en: '2016 — 2020' },
+    employer: { id: 'Universitas Kristen Satya Wacana, Salatiga', en: 'Satya Wacana Christian University, Salatiga' },
+    title: { id: 'Ilmu Komputer — S1', en: 'Computer Science — Bachelor’s Degree' },
     statement: {
-      id: 'Aplikasi yang dipakai puluhan ribu orang dan direksi, dibangun ulang dari nol.',
-      en: 'Apps used by tens of thousands of people and by directors, rebuilt from scratch.',
+      id: 'Ilmu Komputer di Salatiga. IPK 3.41.',
+      en: 'Computer Science in Salatiga. GPA 3.41.',
     },
-    role: { id: 'Fullstack Engineer — AGIT', en: 'Fullstack Engineer — AGIT' },
-    // Chips are the real stack focus (hero facts), not mockup inventions.
-    chips: ['React', '.NET', 'Flutter'],
-    badge: { id: '★ Sekarang', en: '★ Now · Present' },
+    role: { id: 'S1 Ilmu Komputer — IPK 3.41', en: 'BSc Computer Science — GPA 3.41' },
+    // Grounded: the degree, the field, the city.
+    chips: ['B.Sc.', 'Computer Science', 'Salatiga'],
+    badge: null,
   },
   {
     no: '02',
+    year: '2021',
+    range: { id: 'Sep 2021 — Feb 2023', en: 'Sep 2021 — Feb 2023' },
+    employer: { id: 'PT Hitachi Ebworx Indonesia', en: 'PT Hitachi Ebworx Indonesia' },
+    title: { id: 'Application Engineer', en: 'Application Engineer' },
+    statement: {
+      id: 'Sistem perbankan enterprise untuk bank-bank besar, dari modul baru sampai pengujian.',
+      en: 'Enterprise banking systems for major banks, from new modules to testing.',
+    },
+    role: { id: 'Application Engineer — Hitachi Ebworx', en: 'Application Engineer — Hitachi Ebworx' },
+    // Grounded: enterprise banking systems, Java stack (site.ts body).
+    chips: ['Banking', 'Enterprise', 'Java'],
+    badge: null,
+  },
+  {
+    no: '03',
     year: '2023',
     range: { id: 'Feb 2023 — Jan 2026', en: 'Feb 2023 — Jan 2026' },
     employer: { id: 'PT Astra Otoparts Tbk', en: 'PT Astra Otoparts Tbk' },
@@ -118,34 +133,19 @@ export const chapters = [
     badge: null,
   },
   {
-    no: '03',
-    year: '2021',
-    range: { id: 'Sep 2021 — Feb 2023', en: 'Sep 2021 — Feb 2023' },
-    employer: { id: 'PT Hitachi Ebworx Indonesia', en: 'PT Hitachi Ebworx Indonesia' },
-    title: { id: 'Application Engineer', en: 'Application Engineer' },
-    statement: {
-      id: 'Sistem perbankan enterprise untuk bank-bank besar, dari modul baru sampai pengujian.',
-      en: 'Enterprise banking systems for major banks, from new modules to testing.',
-    },
-    role: { id: 'Application Engineer — Hitachi Ebworx', en: 'Application Engineer — Hitachi Ebworx' },
-    // Grounded: enterprise banking systems, Java stack (site.ts body).
-    chips: ['Banking', 'Enterprise', 'Java'],
-    badge: null,
-  },
-  {
     no: '04',
-    year: '2016',
-    range: { id: '2016 — 2020', en: '2016 — 2020' },
-    employer: { id: 'Universitas Kristen Satya Wacana, Salatiga', en: 'Satya Wacana Christian University, Salatiga' },
-    title: { id: 'Ilmu Komputer — S1', en: 'Computer Science — Bachelor’s Degree' },
+    year: '2026',
+    range: { id: 'Apr 2026 — sekarang', en: 'Apr 2026 — present' },
+    employer: { id: 'PT Astra Graphia Information Technology', en: 'PT Astra Graphia Information Technology' },
+    title: { id: 'Fullstack Engineer', en: 'Fullstack Engineer' },
     statement: {
-      id: 'Ilmu Komputer di Salatiga. IPK 3.41.',
-      en: 'Computer Science in Salatiga. GPA 3.41.',
+      id: 'Aplikasi yang dipakai puluhan ribu orang dan direksi, dibangun ulang dari nol.',
+      en: 'Apps used by tens of thousands of people and by directors, rebuilt from scratch.',
     },
-    role: { id: 'S1 Ilmu Komputer — IPK 3.41', en: 'BSc Computer Science — GPA 3.41' },
-    // Grounded: the degree, the field, the city.
-    chips: ['B.Sc.', 'Computer Science', 'Salatiga'],
-    badge: null,
+    role: { id: 'Fullstack Engineer — AGIT', en: 'Fullstack Engineer — AGIT' },
+    // Chips are the real stack focus (hero facts), not mockup inventions.
+    chips: ['React', '.NET', 'Flutter'],
+    badge: { id: '★ Sekarang', en: '★ Now · Present' },
   },
 ];
 

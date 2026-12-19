@@ -5,24 +5,27 @@ import { PlusMark, Sparkle } from './Doodles';
 import { JourneyArt } from './JourneyArt';
 
 // Monogram initials of the employer names (not new facts).
+// Keyed by chapter number, which now runs chronologically (01 = 2016).
 const MONOGRAM: Record<string, string> = {
-  '01': 'AG',
-  '02': 'AO',
-  '03': 'HE',
-  '04': 'SWCU',
+  '01': 'SWCU',
+  '02': 'HE',
+  '03': 'AO',
+  '04': 'AG',
 };
 
-// Card colour per chapter, following the Fusion 1 mockup.
+// Card colour per chapter, following the Fusion 1 mockup — the colour stays
+// with the year, not the position: 2016 cream, 2021 navy, 2023 yellow,
+// 2026 orange.
 const VARIANT: Record<string, 'orange' | 'yellow' | 'navy' | 'cream'> = {
-  '01': 'orange',
-  '02': 'yellow',
-  '03': 'navy',
-  '04': 'cream',
+  '01': 'cream',
+  '02': 'navy',
+  '03': 'yellow',
+  '04': 'orange',
 };
 
 // Which side of the card each chapter sits on (desktop), and which edge its
-// numbered node hangs on. Matches the mockup: 2026 right, 2023 right,
-// 2021 left, 2016 right; nodes alternate right/left/right/left.
+// numbered node hangs on. Matches the mockup layout by row: 2016 right,
+// 2021 right, 2023 left, 2026 right; nodes alternate right/left/right/left.
 // Cards are 5 of 12 columns (1/6 left, 8/13 right) so a free middle
 // channel stays open for the winding path, and staggered rows never
 // collide horizontally.
